@@ -1,0 +1,57 @@
+{% extends "layout.njk" %}
+{% import "parts.njk" as parts %}
+{% block body %}
+{{ parts.top(content) }}
+<main>
+  <section class="present">{{ parts.lights() }}<div class="wrap">
+    <div>
+      <h1>{{ content.hero.title }}</h1>
+      <p class="lead">{{ content.hero.lead }}</p>
+    </div>
+    <div class="gift gift--santa">
+      {{ parts.santa() }}
+      <div class="tag drop"><div class="tag-body">
+        <h2 class="tag-title">{{ content.form.title }}</h2>
+        {% if saved %}<p class="resume">{{ saved.name }}, you're already signed up. <a href="/p/{{ saved.token }}"><strong>Go to your presents</strong></a></p>{% endif %}
+        <form id="tag-form" novalidate>
+          <div class="field">
+            <label for="name">Your name</label>
+            <input id="name" name="name" autocomplete="name" maxlength="80" required aria-describedby="name-error">
+            <p class="error" id="name-error" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="phone">Phone number</label>
+            <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required aria-describedby="phone-error">
+            <p class="error" id="phone-error" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="email-error">
+            <p class="error" id="email-error" role="alert"></p>
+          </div>
+          <fieldset class="roles">
+            <legend>I am a</legend>
+            <div>
+              <label><input type="radio" name="role" value="student" required> Student</label>
+              <label><input type="radio" name="role" value="parent"> Parent</label>
+            </div>
+            <p class="error" id="role-error" role="alert"></p>
+          </fieldset>
+          <button class="button button--wide" type="submit">{{ content.form.button }}</button>
+          <p class="error" id="form-error" role="alert"></p>
+          <p class="fine">{{ content.form.consent }}</p>
+        </form>
+        <noscript><p class="error">Turn on JavaScript to get your code, or ask our team at the stall.</p></noscript>
+      </div></div>
+    </div>
+  </div></section>
+  <section class="section"><div class="wrap">
+    <h2>How it works</h2>
+    <ol class="steps">
+      {% for s in content.steps %}<li><h3>{{ s.title }}</h3><p>{{ s.text }}</p></li>{% endfor %}
+    </ol>
+  </div></section>
+</main>
+{{ parts.foot(content) }}
+<script type="module" src="/static/js/home.js"></script>
+{% endblock %}

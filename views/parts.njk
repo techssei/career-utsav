@@ -1,0 +1,52 @@
+{% macro top(content) %}
+<header class="top"><div class="wrap">
+  <a href="/"><img src="/static/img/ssei-logo.png" alt="SSEI" width="77" height="46"></a>
+  <a href="{{ content.phone.href }}">{{ content.phone.label }}</a>
+</div></header>
+{% endmacro %}
+
+{% macro foot(content) %}
+<footer class="foot"><div class="wrap">
+  <p>{{ content.about }}</p>
+  <p>Questions? Call <a href="{{ content.phone.href }}">{{ content.phone.label }}</a>.</p>
+</div></footer>
+{% endmacro %}
+
+{% macro lights() %}<div class="lights" aria-hidden="true"></div>{% endmacro %}
+
+{# Secret Santa peeks over the tag. His head sits behind it and his mittens hold the edge. #}
+{% macro santa() %}
+<button class="santa" id="santa" type="button" aria-label="Secret Santa">
+  <svg viewBox="0 0 180 160" aria-hidden="true">
+    <path d="M34 84C36 40 66 10 104 12 138 14 160 34 168 62 158 56 150 54 142 56 148 66 148 76 146 86Z" fill="#d93645"/>
+    <path d="M142 56C136 40 122 28 104 26 124 36 132 48 134 62Z" fill="#b32534"/>
+    <circle cx="167" cy="68" r="13" fill="#fff"/>
+    <path d="M36 92H144V160H36Z" fill="#f3c3a0"/>
+    <path d="M30 108C30 100 38 96 44 100V160H24C22 140 26 122 30 108ZM150 108C150 100 142 96 136 100V160H156C158 140 154 122 150 108Z" fill="#fff"/>
+    <rect x="24" y="74" width="132" height="26" rx="13" fill="#fff"/>
+    <path d="M52 110Q64 101 76 109M104 109Q116 101 128 110" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    <g class="eyes">
+      <ellipse cx="65" cy="124" rx="11" ry="12" fill="#fff"/><ellipse cx="115" cy="124" rx="11" ry="12" fill="#fff"/>
+      <g class="pupil"><circle cx="65" cy="124" r="5.5" fill="#0e2a5e"/><circle cx="67" cy="122" r="1.8" fill="#fff"/></g>
+      <g class="pupil"><circle cx="115" cy="124" r="5.5" fill="#0e2a5e"/><circle cx="117" cy="122" r="1.8" fill="#fff"/></g>
+    </g>
+    <ellipse cx="90" cy="138" rx="10" ry="8" fill="#e58e74"/>
+  </svg>
+</button>
+<p class="santa-says" id="santa-says" role="status" hidden></p>
+<svg class="mittens" viewBox="0 0 230 44" aria-hidden="true">
+  <path d="M4 22C4 8 14 2 27 2S50 8 50 22 42 42 27 42 4 36 4 22ZM180 22C180 8 190 2 203 2S226 8 226 22 218 42 203 42 180 36 180 22Z" fill="#14503b"/>
+  <path d="M18 18V38M30 17V38M42 20V34M188 20V34M200 17V38M212 18V38" stroke="#0d3a2a" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
+{% endmacro %}
+
+{% macro bow() %}
+<svg class="bow" viewBox="0 0 190 110" aria-hidden="true">
+  <path d="M86 58 58 108 76 101 84 110 98 62ZM104 58 132 108 114 101 106 110 92 62Z" fill="#0d3a2a"/>
+  <path d="M95 52C74 14 34-4 14 12-4 27 8 70 34 74 58 77 80 64 95 52Z" fill="#14503b"/>
+  <path d="M95 52C116 14 156-4 176 12 194 27 182 70 156 74 132 77 110 64 95 52Z" fill="#14503b"/>
+  <path d="M90 50C70 30 44 18 31 26 20 34 28 56 42 58 60 60 76 56 90 50Z" fill="#0d3a2a"/>
+  <path d="M100 50C120 30 146 18 159 26 170 34 162 56 148 58 130 60 114 56 100 50Z" fill="#0d3a2a"/>
+  <rect x="80" y="35" width="30" height="34" rx="8" fill="#1b6349"/>
+</svg>
+{% endmacro %}

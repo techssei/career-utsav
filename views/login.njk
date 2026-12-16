@@ -1,0 +1,18 @@
+{% extends "layout.njk" %}
+{% block title %}Sign in, {{ content.event }} admin{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/css/admin.css">{% endblock %}
+{% block body %}
+<main class="login">
+  <img src="/static/img/ssei-logo.png" alt="SSEI">
+  <div class="box">
+    <h1>{{ content.event }} admin</h1>
+    <form id="login">
+      <div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" autocapitalize="none" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="button button--wide">Sign in</button>
+      <p class="error" id="login-error" role="alert"></p>
+    </form>
+  </div>
+</main>
+<script type="module" src="/static/js/login.js"></script>
+{% endblock %}

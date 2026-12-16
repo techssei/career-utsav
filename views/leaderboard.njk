@@ -1,0 +1,14 @@
+{% extends "layout.njk" %}
+{% import "parts.njk" as parts %}
+{% block title %}{{ content.event }} leaderboard{% endblock %}
+{% block body %}
+<main class="screen">
+  {{ parts.lights() }}
+  <header><h1>{{ content.event }} leaderboard</h1><img src="/static/img/ssei-logo.png" alt="SSEI"></header>
+  <div class="panel">
+    <p class="empty" id="empty">No scores yet. Scan the QR code and be the first.</p>
+    <ol class="board" id="board"></ol>
+  </div>
+</main>
+<script type="module" src="/static/js/leaderboard.js"></script>
+{% endblock %}

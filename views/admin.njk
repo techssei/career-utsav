@@ -1,0 +1,81 @@
+{% extends "layout.njk" %}
+{% block title %}{{ content.event }} admin{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/css/admin.css">{% endblock %}
+{% block body %}
+<header class="bar"><div class="wrap">
+  <img src="/static/img/ssei-logo.png" alt="SSEI">
+  <h1>{{ content.event }} admin</h1>
+  <span class="live" id="live" role="status">Live</span>
+  <nav>
+    <a href="/leaderboard" target="_blank">Leaderboard screen</a>
+    <a href="/admin/export.csv">Download list</a>
+    <button class="link" id="sign-out" type="button">Sign out {{ admin.name }}</button>
+  </nav>
+</div></header>
+<main class="layout">
+  <div class="tabs" role="tablist">
+    <button role="tab" type="button" data-tab="players-tab" aria-selected="true">Players</button>
+    <button role="tab" type="button" data-tab="games-tab" aria-selected="false">Games</button>
+  </div>
+
+  <div class="desk" id="players-tab">
+    <aside>
+      <div class="box find">
+        <label for="find">Find a player</label>
+        <input id="find" autocomplete="off" inputmode="search" placeholder="Play code, name or phone" autofocus>
+        <p class="muted" id="no-player">Type the code on their phone to enter a score.</p>
+      </div>
+      <div class="box" id="player" hidden>
+        <div class="player-head">
+          <div><h2 id="p-name"></h2><p class="muted" id="p-info"></p><p class="muted" id="p-picked"></p></div>
+          <span class="code" id="p-code"></span>
+        </div>
+        <form class="score-form" id="score-form" novalidate>
+          <label>Game<select id="game"></select></label>
+          <label><span id="max">Score</span><input id="score" type="number" inputmode="decimal" min="0" step="any" autocomplete="off"></label>
+          <button class="button">Save score</button>
+        </form>
+        <p class="note" id="note" role="status"></p>
+        <ul class="plays" id="p-plays"></ul>
+        <div id="p-remove"></div>
+      </div>
+    </aside>
+    <section class="box">
+      <div class="filters">
+        <button type="button" data-filter="newest" aria-pressed="true">Newest</button>
+        <button type="button" data-filter="waiting" aria-pressed="false">Waiting to play</button>
+        <button type="button" data-filter="ranked" aria-pressed="false">By rank</button>
+        <p class="muted" id="count"></p>
+      </div>
+      <div class="table"><table>
+        <thead><tr><th>Code</th><th>Name</th><th class="hide-small">Contact</th><th class="hide-small">Picked game</th><th>Best points</th><th>Rank</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <p class="empty" id="empty">Loading players</p>
+    </section>
+  </div>
+
+  <section class="box" id="games-tab" hidden>
+    <div class="game-head"><h2>Games</h2><button class="button" id="add-game" type="button">Add a game</button></div>
+    <p class="empty" id="no-games" hidden>No games yet. Add one to start entering scores.</p>
+    <ul id="game-list"></ul>
+  </section>
+</main>
+
+<dialog id="game-dialog" aria-labelledby="game-dialog-title">
+  <form id="game-form" novalidate>
+    <h2 id="game-dialog-title"></h2>
+    <label>Name<input name="name" maxlength="60"></label>
+    <label>Description<small>Two short lines. Players see this when picking, so don't mention the course.</small><textarea name="description" rows="2" maxlength="240"></textarea></label>
+    <label>Shown after playing<small>What the game says about them, and the course it connects to.</small><textarea name="afterText" rows="3" maxlength="400"></textarea></label>
+    <div class="pair">
+      <label>Highest possible score<input name="maxScore" type="number" inputmode="decimal" min="1" step="any"></label>
+      <label>Place in the list<input name="position" type="number" inputmode="numeric" min="0" step="1"></label>
+    </div>
+    <label class="check"><input name="active" type="checkbox"> Show to players</label>
+    <p class="error" id="game-error" role="alert"></p>
+    <div class="actions"><button class="button" type="submit">Save game</button><button class="link" id="cancel-game" type="button">Cancel</button></div>
+  </form>
+</dialog>
+<script type="module" src="/static/js/admin.js"></script>
+{% endblock %}

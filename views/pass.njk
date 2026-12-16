@@ -1,0 +1,49 @@
+{% extends "layout.njk" %}
+{% import "parts.njk" as parts %}
+{% block title %}Your {{ content.event }} game{% endblock %}
+{% block body %}
+{{ parts.top(content) }}
+<main id="pass" data-token="{{ player.token }}" data-state="{{ state }}">
+  <section class="present present--choose" id="choose" hidden>{{ parts.lights() }}<div class="wrap">
+    <div>
+      <h1>{{ player.name.split(' ')[0] }}, pick a present.</h1>
+      <p class="lead">Each one is a game at our stall. Tap to open it, and your play code is inside.</p>
+      <div id="choose-error"></div>
+    </div>
+    <ul class="boxes" id="presents"></ul>
+  </div></section>
+  <section class="present present--pass" id="ticket" hidden><div class="wrap">
+    <div class="gift">
+      {{ parts.bow() }}
+      <div class="tag swing"><div class="tag-body pass">
+        <h1 class="who" id="who" tabindex="-1">{{ player.name }}, your play code is</h1>
+        <p class="code" id="code"></p>
+        <p class="hint" id="hint"></p>
+        <div class="result" id="result" hidden>
+          <p class="points" id="points"></p>
+          <p id="rank" role="status"></p>
+        </div>
+      </div></div>
+    </div>
+  </div></section>
+  <section class="section" id="courses" hidden><div class="wrap">
+    <h2 id="courses-title"></h2>
+    <div id="after"></div>
+    <p class="intro" id="courses-lead"></p>
+    <ul class="courses" id="course-list"></ul>
+  </div></section>
+  <section class="section" id="more" hidden><div class="wrap">
+    <h2 id="more-title"></h2>
+    <p class="intro" id="more-lead"></p>
+    <div id="more-error"><p class="error" id="game-error" role="alert"></p></div>
+    <ul class="boxes" id="more-presents"></ul>
+  </div></section>
+  <section class="section" id="standings" hidden><div class="wrap">
+    <h2>Leaderboard</h2>
+    <ol class="board" id="board"></ol>
+  </div></section>
+</main>
+{{ parts.foot(content) }}
+<p class="offline" id="offline" role="status" hidden></p>
+<script type="module" src="/static/js/pass.js"></script>
+{% endblock %}

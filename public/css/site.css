@@ -1,0 +1,214 @@
+/* Career Utsav: the page is a wrapped present and the form is its gift tag.
+   Wrapping (cranberry), ribbon (pine), string (SSEI gold), tag (white), ink (SSEI navy). */
+:root {
+  --wrap: #8c1c2f; --wrap-dark: #7c1728; --wrap-text: #fbe9e4;
+  --pine: #14503b; --pine-dark: #0d3a2a;
+  --gold: #d4a02b; --gold-light: #f0cb66;
+  --ink: #0e2a5e; --ink-2: #46547a; --tag: #fff; --mist: #eef3f1; --line: #cfd8e3;
+  --error: #b42318;
+  --display: 'Young Serif', Georgia, serif;
+  --body: 'Figtree', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 1.0625rem/1.55 var(--body); color: var(--ink); background: #fff; }
+h1, h2, h3, p, ol, ul { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.12; text-wrap: balance; }
+h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--pine); }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.wrap { width: min(1080px, 100% - 2.5rem); margin-inline: auto; }
+
+.top { background: #fff; }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 68px; }
+.top img { display: block; height: 46px; width: auto; }
+.top a:not(:first-child) { font-weight: 600; text-decoration: none; padding: .6rem 0; }
+
+/* ---- the present ---- */
+.present {
+  position: relative; overflow: hidden; color: #fff;
+  background: repeating-linear-gradient(135deg, var(--wrap) 0 22px, var(--wrap-dark) 22px 44px);
+  padding: clamp(4.2rem, 7vw, 5rem) 0 clamp(3rem, 7vw, 5rem);
+}
+.present .wrap { position: relative; display: grid; gap: 2rem; }
+.present .error { color: #ffe1a8; }
+.tag .error { color: var(--error); }
+.present h1 { font-size: clamp(2.1rem, 7.2vw, 3.7rem); max-width: 13ch; }
+.present .lead { margin-top: 1rem; max-width: 42ch; font-size: 1.125rem; color: var(--wrap-text); }
+.gift { position: relative; padding-top: 4.2rem; }
+/* The ribbon runs the full height of the wrapping, behind the tag. */
+.gift::before {
+  content: ''; position: absolute; z-index: 0; top: -60rem; bottom: -60rem; left: 50%; width: 58px; margin-left: -29px;
+  background: linear-gradient(90deg, var(--pine-dark), var(--pine) 18% 82%, var(--pine-dark));
+}
+.bow { position: absolute; z-index: 2; top: 0; left: 50%; width: 190px; margin-left: -95px; display: block; }
+.tag { position: relative; z-index: 1; filter: drop-shadow(0 14px 18px rgb(50 5 14 / .35)); transform-origin: 50% 0; }
+.tag-body {
+  background: var(--tag); color: var(--ink); padding: 3.6rem clamp(1.25rem, 5vw, 2.2rem) 1.8rem;
+  clip-path: polygon(44px 0, calc(100% - 44px) 0, 100% 44px, 100% 100%, 0 100%, 0 44px);
+}
+/* On a phone the headline sits above the tag, so the ribbon goes across instead of up. */
+@media (max-width: 879px) {
+  .gift--santa::before { top: 9.4rem; }
+  .gift--santa::after {
+    content: ''; position: absolute; z-index: 0; top: 7rem; left: -100vw; right: -100vw; height: 38px;
+    background: linear-gradient(var(--pine-dark), var(--pine) 18% 82%, var(--pine-dark));
+  }
+}
+@media (min-width: 880px) {
+  .present .wrap { grid-template-columns: 1.1fr .9fr; gap: 4rem; align-items: center; }
+  .present--pass .wrap { grid-template-columns: minmax(0, 540px); justify-content: center; }
+  .present--choose .wrap { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .present--choose h1 { max-width: none; }
+}
+
+/* ---- Secret Santa and the decorations ---- */
+.snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.confetti { position: fixed; inset: 0; z-index: 20; width: 100%; height: 100%; pointer-events: none; }
+.lights { position: absolute; z-index: 1; top: 0; left: 0; right: 0; height: 46px; background: url(/static/img/lights.svg) repeat-x 50% 0; pointer-events: none; }
+.lights::before, .lights::after { content: ''; position: absolute; inset: 0; background: url(/static/img/lights-a.svg) repeat-x 50% 0; animation: twinkle 2.4s ease-in-out infinite alternate; }
+.lights::after { background-image: url(/static/img/lights-b.svg); animation-delay: -2.4s; }
+@keyframes twinkle { 0%, 25% { opacity: 1; } 75%, 100% { opacity: .12; } }
+.gift--santa { padding-top: 9.1rem; }
+.santa { position: absolute; z-index: 1; top: 0; left: 50%; width: 180px; margin-left: -90px; padding: 0; border: 0; background: none; cursor: pointer; animation: peek .7s .55s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+.santa svg { display: block; width: 100%; }
+.santa.duck { animation: duck 1.5s ease-in-out; }
+.santa.no { animation: no .6s ease-in-out; }
+.eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: blink 4.6s infinite; }
+.pupil { transition: transform .15s ease-out; }
+.gift--santa .tag { z-index: 2; }
+.mittens { position: absolute; z-index: 3; top: 8.2rem; left: 50%; width: 230px; margin-left: -115px; display: block; pointer-events: none; animation: grip .3s .5s ease-out backwards; }
+.santa-says { position: absolute; z-index: 4; top: 1rem; left: calc(50% + 62px); max-width: 130px; padding: .5rem .8rem; background: #fff; color: var(--ink); font-weight: 600; font-size: .95rem; line-height: 1.3; border-radius: 14px 14px 14px 2px; }
+@keyframes peek { from { transform: translateY(130px); } }
+@keyframes duck { 18%, 62% { transform: translateY(130px); } 80% { transform: translateY(58px); } 88% { transform: translateY(58px); } }
+@keyframes no { 20%, 60% { transform: translateX(-7px) rotate(-3deg); } 40%, 80% { transform: translateX(7px) rotate(3deg); } }
+@keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.08); } }
+@keyframes grip { from { opacity: 0; transform: translateY(12px); } }
+.tag.drop { animation: drop .75s cubic-bezier(.3, 1.3, .5, 1) backwards; }
+@keyframes drop { from { transform: translateY(-34px) rotate(-3deg); } }
+
+.present--pass { padding-top: 2rem; }
+
+/* ---- form ---- */
+.tag-title { font-size: 1.7rem; text-align: center; margin-bottom: 1.1rem; }
+.field { margin-bottom: 1rem; }
+.field label, .roles legend { display: block; font-weight: 600; margin-bottom: .3rem; padding: 0; }
+.field input {
+  width: 100%; min-height: 50px; padding: .6rem .8rem; background: #fff;
+  border: 1.5px solid #8793ae; border-radius: 6px;
+}
+.field input[aria-invalid='true'] { border-color: var(--error); }
+.error { color: var(--error); font-size: .95rem; font-weight: 500; margin-top: .3rem; }
+.error:empty { display: none; }
+.roles { border: 0; margin: 0 0 1.2rem; padding: 0; }
+.roles div { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.roles label { display: flex; align-items: center; gap: .6rem; min-height: 50px; padding: 0 .9rem; border: 1.5px solid #8793ae; border-radius: 6px; cursor: pointer; }
+.roles input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--pine); }
+.roles label:has(:checked) { border-color: var(--pine); background: var(--mist); font-weight: 600; }
+.button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: .7rem 1.5rem;
+  border: 0; border-radius: 6px; background: var(--pine); color: #fff; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.button:hover { background: var(--pine-dark); }
+.button:disabled { opacity: .65; cursor: progress; }
+.button--wide { width: 100%; }
+.fine { font-size: .9rem; color: var(--ink-2); margin-top: .8rem; }
+.resume { background: var(--mist); padding: .8rem 1rem; border-radius: 6px; margin-bottom: 1.2rem; }
+
+/* ---- how it works ---- */
+.section { padding: clamp(2.5rem, 7vw, 4.5rem) 0; }
+.section:not([hidden]) + .section { padding-top: 0; }
+.steps { display: grid; gap: 1.6rem; margin-top: 1.8rem; counter-reset: step; }
+.steps li { counter-increment: step; padding-left: 3.4rem; position: relative; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: -.15rem; width: 2.4rem; font: 2.4rem/1 var(--display); color: var(--wrap); }
+.steps h3 { font-size: 1.15rem; }
+.steps p { color: var(--ink-2); max-width: 34ch; }
+@media (min-width: 880px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+.foot { background: var(--mist); padding: 2rem 0; color: var(--ink-2); }
+.foot p { max-width: 62ch; }
+.foot p + p { margin-top: .5rem; }
+
+/* ---- pass ---- */
+.pass { text-align: center; }
+.present .who { max-width: none; font: 600 1.15rem/1.35 var(--body); overflow-wrap: anywhere; }
+.pass .code { font: 400 clamp(4.6rem, 25vw, 7.5rem)/1 var(--display); letter-spacing: .04em; margin: .5rem 0 .7rem; color: var(--wrap); font-variant-numeric: lining-nums tabular-nums; }
+.pass .hint { color: var(--ink-2); max-width: 32ch; margin-inline: auto; }
+.result { border-top: 2px dashed var(--line); margin-top: 1.4rem; padding-top: 1.3rem; }
+.result .points { font: 400 1.75rem/1.2 var(--display); }
+.swing { animation: swing 1.5s ease-out; }
+@keyframes swing { 0% { transform: rotate(-5deg); } 30% { transform: rotate(3.5deg); } 60% { transform: rotate(-1.8deg); } 82% { transform: rotate(.7deg); } 100% { transform: none; } }
+.intro { color: var(--ink-2); margin-top: .5rem; max-width: 60ch; }
+
+/* Each game is a wrapped present: a lid that comes off, and a box with the name on it. */
+.boxes { display: grid; gap: 2.4rem 1.4rem; margin-top: 2.6rem; }
+.present .boxes { margin-top: 1.6rem; }
+@media (min-width: 640px) { .boxes { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 980px) { .boxes { grid-template-columns: repeat(3, 1fr); } }
+.box--0 { --paper: #14503b; --lid: #1d6b50; --band: #f0cb66; --on: #fff; }
+.box--1 { --paper: #0e2a5e; --lid: #1b3f84; --band: #ff9d8a; --on: #fff; }
+.box--2 { --paper: #f0cb66; --lid: #e0b03c; --band: #14503b; --on: #0e2a5e; }
+.box--3 { --paper: #e5f0f9; --lid: #fff; --band: #14503b; --on: #0e2a5e; }
+.box {
+  position: relative; display: block; width: 100%; height: 100%; min-height: 9rem; padding: 2.2rem 1.2rem 1.2rem; text-align: left; cursor: pointer;
+  border: 0; border-radius: 0 0 6px 6px; color: var(--on); background: var(--paper); box-shadow: 0 10px 16px -8px rgb(50 5 14 / .5);
+}
+.box .lid {
+  position: absolute; top: -.9rem; left: -.45rem; right: -.45rem; height: 2.3rem; border-radius: 4px;
+  background: linear-gradient(90deg, transparent calc(50% - 13px), var(--band) 0 calc(50% + 13px), transparent 0), var(--lid);
+  box-shadow: 0 3px 5px rgb(0 0 0 / .22); transition: transform .25s ease-out; transform-origin: 0 100%;
+}
+/* bow on the lid */
+.box .lid::before, .box .lid::after { content: ''; position: absolute; bottom: 100%; left: 50%; width: 30px; height: 19px; border: 6px solid var(--band); border-radius: 60% 60% 10% 60%; }
+.box .lid::before { transform: translateX(-100%) rotate(12deg); border-radius: 60% 60% 10% 60%; }
+.box .lid::after { transform: rotate(-12deg); border-radius: 60% 60% 60% 10%; }
+.box strong { display: block; font: 400 1.35rem/1.2 var(--display); font-variant-numeric: lining-nums; margin-bottom: .3rem; }
+.box em { display: block; font-style: normal; font-weight: 700; margin-top: .6rem; }
+.box:hover .lid, .box:focus-visible .lid { transform: rotate(-4deg) translateY(-4px); }
+/* Now and then a present stirs, to say it can be tapped. */
+.present .box { animation: nudge 7s 2s infinite; }
+.present li:nth-child(2n) .box { animation-delay: 4.4s; }
+.present li:nth-child(3n) .box { animation-delay: 6.6s; }
+@keyframes nudge { 0%, 8%, 100% { transform: none; } 2%, 6% { transform: rotate(-1.4deg); } 4% { transform: rotate(1.4deg); } }
+.box.box.shaking { animation: shake .55s ease-in-out infinite; } /* until the server answers */
+.box.open .lid { transform: translate(20%, -190px) rotate(50deg); opacity: 0; transition: transform .65s cubic-bezier(.2, .8, .4, 1), opacity .65s ease-in; }
+.box.box.open { animation: pop .5s ease-out; }
+@keyframes shake { 15%, 45%, 75% { transform: rotate(-2.5deg) translateX(-4px); } 30%, 60%, 90% { transform: rotate(2.5deg) translateX(4px); } }
+@keyframes pop { 35% { transform: scale(1.05, .94); } 65% { transform: scale(.98, 1.03); } }
+.after { margin-top: 1rem; padding-left: 1rem; border-left: 4px solid var(--gold); max-width: 62ch; }
+.courses { margin-top: 1.2rem; border-top: 1.5px solid var(--line); }
+.courses a { display: grid; gap: .1rem 1.5rem; padding: .95rem 0; border-bottom: 1.5px solid var(--line); text-decoration: none; color: var(--ink-2); }
+.courses b { font: 400 1.25rem/1.3 var(--display); color: var(--pine); }
+.courses a:hover b { text-decoration: underline; }
+@media (min-width: 720px) { .courses a { grid-template-columns: 13rem 1fr; align-items: baseline; } }
+.board { margin-top: 1.2rem; max-width: 620px; }
+.board li { display: grid; grid-template-columns: 2.6rem 1fr auto; align-items: baseline; padding: .7rem .6rem; border-bottom: 1.5px solid var(--line); }
+.board li b { font: 400 1.25rem/1 var(--display); color: var(--wrap); }
+.board .score { font-weight: 700; font-variant-numeric: tabular-nums; }
+.board .you { background: var(--mist); font-weight: 700; }
+.offline { position: fixed; inset: auto 0 0; z-index: 10; background: var(--ink); color: #fff; text-align: center; padding: .7rem 1rem; }
+
+/* ---- leaderboard on the stall TV ---- */
+.screen { position: relative; min-height: 100vh; color: #fff; background: repeating-linear-gradient(135deg, var(--wrap) 0 2.4vw, var(--wrap-dark) 2.4vw 4.8vw); padding: max(5vh, 52px) 4vw 3vh; display: flex; flex-direction: column; }
+.screen header, .screen .panel { position: relative; }
+.screen header { display: flex; justify-content: space-between; align-items: center; gap: 2rem; margin-bottom: 2.5vh; }
+.screen h1 { font-size: clamp(2rem, 4.6vw, 5rem); }
+.screen header img { height: clamp(52px, 9vh, 110px); background: #fff; padding: .6vh 1vw; border-radius: 4px; }
+.screen .panel { background: #fff; color: var(--ink); flex: 1; border-top: 1.6vh solid var(--pine); padding: 1.5vh 2.5vw; }
+.screen .board { max-width: none; margin: 0; }
+.screen .board li { grid-template-columns: 4.5rem 1fr auto; font-size: clamp(1.15rem, 3.4vh, 2.6rem); line-height: 1.2; padding: 1.15vh .5rem; align-items: center; }
+.screen .board li { position: relative; background: #fff; }
+.screen .board li.rising { z-index: 1; }
+.screen .board li b { font-size: 1.25em; }
+.screen .board li:last-child { border-bottom: 0; }
+.screen .empty { display: grid; place-items: center; min-height: 50vh; text-align: center; font: 400 clamp(1.4rem, 3vw, 3rem)/1.3 var(--display); }
+
+/* The display face defaults to old-style figures, which sit unevenly in scores. The font shorthand
+   resets this, so it is set last. */
+.steps li::before, .result .points, .board li b, .tag-title, .after { font-variant-numeric: lining-nums; }
+
+@media (prefers-reduced-motion: reduce) { 
+  .swing, .drop, .santa, .santa.duck, .santa.no, .mittens, .eyes, .present .box.box, .box.box.shaking, .box.box.open, .lights::before, .lights::after { animation: none; }
+}

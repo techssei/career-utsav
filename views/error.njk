@@ -1,0 +1,11 @@
+{% extends "layout.njk" %}
+{% import "parts.njk" as parts %}
+{% block title %}Page not available{% endblock %}
+{% block body %}
+{{ parts.top(content) }}
+<main class="section"><div class="wrap">
+  <h1>We can't show this page</h1>
+  <p class="intro">{{ message }}</p>
+  <p class="intro"><a class="button" href="/">Go to the start</a></p>
+</div></main>
+{% endblock %}
