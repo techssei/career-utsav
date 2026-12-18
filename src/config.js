@@ -6,7 +6,7 @@ const { z } = require('zod');
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(3100),
-  // Netlify DB sets NETLIFY_DATABASE_URL; DATABASE_URL wins when both are set.
+  // Netlify Database sets NETLIFY_DB_URL (older Netlify DB: NETLIFY_DATABASE_URL); DATABASE_URL wins.
   DATABASE_URL: z.string().min(1, 'DATABASE_URL (or NETLIFY_DATABASE_URL) is required'),
   // Encrypts the connection but does not verify the server certificate.
   DATABASE_SSL: z.string().optional().transform((v) => v === 'true' || v === '1'),
@@ -15,15 +15,18 @@ const schema = z.object({
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET must be at least 32 characters'),
   // Lets the Google Sheet read players and scores. The feed is off without it.
   SHEET_KEY: z.string().optional().refine((v) => !v || v.length >= 32, 'SHEET_KEY must be at least 32 characters'),
-  // PIN for the stall host console (/play/host). The console is off without it.
-  HOST_PIN: z.string().optional().refine((v) => !v || v.length >= 4, 'HOST_PIN must be at least 4 characters'),
+  // PIN for the stall host console (/play/host). The console is off without it, or if it is
+  // shorter than 8 characters: it unlocks every player's phone and email.
+  HOST_PIN: z.string().optional().transform((v) => {
+    if (v && v.length < 8) console.error('HOST_PIN is shorter than 8 characters, so the host console is off. Use 12+ random characters.');
+    return v && v.length >= 8 ? v : undefined;
+  }),
   TRUST_PROXY: z.string().default('loopback')
 });
 
-const parsed = schema.safeParse({ ...process.env, DATABASE_URL: process.env.DATABASE_URL || process.env.NETLIFY_DATABASE_URL });
+const parsed = schema.safeParse({ ...process.env, DATABASE_URL: process.env.DATABASE_URL || process.env.NETLIFY_DATABASE_URL || process.env.NETLIFY_DB_URL });
 if (!parsed.success) {
-  console.error(`Invalid configuration:\n${parsed.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`).join('\n')}`);
-  process.exit(1);
+  throw new Error(`Invalid configuration:\n${parsed.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`).join('\n')}`);
 }
 const config = parsed.data;
 config.isProd = config.NODE_ENV === 'production';

@@ -1,4 +1,4 @@
-# Netlify: static files from public/, everything else through one function (netlify/functions/app.js).
+# Netlify: static files from public/, everything else through one function (netlify/functions/app.mjs).
 [build]
   command = "echo 'nothing to build'"
   publish = "public"
@@ -21,3 +21,14 @@
   from = "/*"
   to = "/.netlify/functions/app/:splat"
   status = 200
+
+# Files served straight from public/ (the /play pages, scripts, styles, images) never reach Express,
+# so they get the same protection here: the CSP the app sets for /play, no framing, no indexing.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; base-uri 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "same-origin"
+    X-Robots-Tag = "noindex, nofollow"

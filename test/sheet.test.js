@@ -60,7 +60,11 @@ test.before(async () => {
   const context = {
     Date, // so dates made by the script are recognised here
     LockService: { getDocumentLock: () => ({ tryLock: () => true, releaseLock() {} }) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => ({ SITE: 'https://utsav.example', KEY: 'k' })[k] }) },
+    // The site address is a script property; the key is the connecting person's user property.
+    PropertiesService: {
+      getScriptProperties: () => ({ getProperty: (k) => ({ SITE: 'https://utsav.example' })[k], setProperty() {}, deleteProperty() {} }),
+      getUserProperties: () => ({ getProperty: (k) => ({ KEY: 'k' })[k], setProperty() {}, deleteProperty() {} })
+    },
     UrlFetchApp: { fetch: () => ({ getResponseCode: () => feed.status, getContentText: () => feed.text }) },
     SpreadsheetApp: { flush() {}, getActive: () => ({ getSheetByName: (n) => tabs[n], insertSheet: (n) => (tabs[n] = new Sheet()) }) }
   };

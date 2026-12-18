@@ -41,7 +41,11 @@ function connect() {
   if (key.getSelectedButton() !== ui.Button.OK) return;
   var address = site.getResponseText().trim().replace(/\/+$/, '');
   if (!/^https:\/\/[^\/]+$/.test(address)) return ui.alert('The address must start with https:// and have nothing after the site name.');
-  PropertiesService.getScriptProperties().setProperties({ SITE: address, KEY: key.getResponseText().trim() });
+  PropertiesService.getScriptProperties().setProperty('SITE', address);
+  // The key goes in the connecting person's own properties: other editors of the sheet can't read it.
+  // The every-minute trigger runs as that person, so it can.
+  PropertiesService.getUserProperties().setProperty('KEY', key.getResponseText().trim());
+  PropertiesService.getScriptProperties().deleteProperty('KEY');
   SpreadsheetApp.getActive().setSpreadsheetTimeZone('Asia/Kolkata');
   sync(); // stops here with a message if the address or key is wrong
   removeTriggers();
@@ -51,12 +55,26 @@ function connect() {
 
 function disconnect() {
   removeTriggers();
+  PropertiesService.getUserProperties().deleteProperty('KEY');
+  PropertiesService.getScriptProperties().deleteProperty('KEY');
   SpreadsheetApp.getActive().toast('Updates stopped. The rows already here stay.', 'Career Utsav');
 }
 
 function updateNow() {
   sync();
   SpreadsheetApp.getActive().toast('Up to date.', 'Career Utsav');
+}
+
+/** The sheet key. Older versions kept it where every editor could read it: move it once. */
+function siteKey() {
+  var user = PropertiesService.getUserProperties();
+  var script = PropertiesService.getScriptProperties();
+  var old = script.getProperty('KEY');
+  if (old) {
+    if (!user.getProperty('KEY')) user.setProperty('KEY', old);
+    script.deleteProperty('KEY');
+  }
+  return user.getProperty('KEY');
 }
 
 function removeTriggers() {
@@ -72,7 +90,7 @@ function sync() {
     var props = PropertiesService.getScriptProperties();
     if (!props.getProperty('SITE')) throw new Error('Not connected yet. Use Career Utsav > Connect to the site.');
     var res = UrlFetchApp.fetch(props.getProperty('SITE') + '/api/sheet', {
-      headers: { Authorization: 'Bearer ' + props.getProperty('KEY') }, muteHttpExceptions: true, followRedirects: false
+      headers: { Authorization: 'Bearer ' + siteKey() }, muteHttpExceptions: true, followRedirects: false
     });
     var status = res.getResponseCode();
     if (status === 401 || status === 404) throw new Error('The site did not accept the sheet key. Check SHEET_KEY, then connect again.');

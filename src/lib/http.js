@@ -3,6 +3,7 @@ const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).cat
 
 /** "Aarav Kumar Shah" -> "Aarav S." Public screens never show a full name. */
 function publicName(name) {
+  if (require('../games/util').isRude(name)) return 'Player';
   const parts = name.trim().split(/\s+/);
   return parts.length > 1 ? `${parts[0]} ${[...parts.at(-1)][0].toUpperCase()}.` : parts[0];
 }

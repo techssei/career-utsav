@@ -6,15 +6,32 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { pool, query } = require('../db/pool');
-const { Engine, hydrate, dehydrate, httpErr } = require('./engine');
+const { Engine, hydrate, dehydrate, httpErr, LOBBY_MS } = require('./engine');
 const U = require('./util');
 
 const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, 'data', f), 'utf8'));
 const CFG = read('games.json');
 const DATA = {
   crisis: read('crisis.json'), prices: read('prices.json'), emoji: read('emoji.json'), rocket: read('rocket.json'),
-  brands: read('brands.json'), claims: read('claims.json'), logos: read('logos.json')
+  brands: read('brands.json'), claims: read('claims.json'), logos: read('logos.json'), logoArt: logoArt()
 };
+
+/**
+ * The logo drawings from public/play/logos.js, by brand id. The phone is sent the drawing, not
+ * the id: the id is the brand's name, so sending it would give the answer away. Ids inside a
+ * drawing (gradients such as "mcc") are renamed for the same reason.
+ */
+function logoArt() {
+  const window = {};
+  require('vm').runInNewContext(fs.readFileSync(path.join(__dirname, '..', '..', 'public', 'play', 'logos.js'), 'utf8'), { window });
+  return Object.fromEntries(read('logos.json').map(({ id }) => {
+    let svg = window.logoSvg(id);
+    [...new Set([...svg.matchAll(/\bid="([^"]+)"/g)].map((x) => x[1]))].forEach((old, i) => {
+      svg = svg.split(`id="${old}"`).join(`id="d${i}"`).split(`#${old})`).join(`#d${i})`).split(`"#${old}"`).join(`"#d${i}"`);
+    });
+    return [id, svg];
+  }));
+}
 
 /** Adds any of the six games missing from the database. Older games are switched off. */
 async function seed() {
@@ -26,11 +43,15 @@ async function seed() {
   await query('UPDATE games SET active = false WHERE slug IS NULL AND active');
 }
 
-/** The games as the phones and the host console see them: the JSON, plus what the admin set. */
-async function games() {
-  const rows = (await query('SELECT id, slug, name, description, after_text, active, table_open FROM games WHERE slug IS NOT NULL')).rows;
+/**
+ * The games as the phones and the host console see them: the JSON, plus what the admin set.
+ * `all`: include games switched off in the admin (a match already running must still finish).
+ * `db`: the client of an open transaction, so it doesn't take a second pool connection.
+ */
+async function games({ all = false, db = null } = {}) {
+  const rows = (await (db || pool).query('SELECT id, slug, name, description, after_text, active, table_open FROM games WHERE slug IS NOT NULL')).rows;
   const bySlug = Object.fromEntries(rows.map((r) => [r.slug, r]));
-  return CFG.games.filter((g) => bySlug[g.id] && bySlug[g.id].active).map((g) => {
+  return CFG.games.filter((g) => bySlug[g.id] && (all || bySlug[g.id].active)).map((g) => {
     const r = bySlug[g.id];
     return { ...g, dbId: r.id, name: r.name || g.name, tagline: r.description || g.tagline, revealLine: r.after_text || g.revealLine, tableOpen: r.table_open };
   });
@@ -115,7 +136,9 @@ async function withMatch(id, fn, extra) {
   return tx(async (client) => {
     const r = await client.query('SELECT state FROM matches WHERE id = $1 FOR UPDATE', [id]);
     if (!r.rows.length) throw httpErr(404, 'Match not found');
-    const list = await games();
+    // Every game, including ones switched off since this match began: it must still be able to
+    // finish (and be abandoned), or the player is locked out of all games until it times out.
+    const list = await games({ all: true, db: client });
     const state = r.rows[0].state;
     if (!list.find((g) => g.id === state.gameId)) throw httpErr(404, 'This game is closed right now.');
     const m = hydrate(state, list, DATA);
@@ -184,16 +207,32 @@ async function joinMatch(playerId, joinCode) {
   }, playerId);
 }
 
-/** Lets the clock finish matches nobody is watching any more, so their scores are saved. */
+/**
+ * Lets the clock finish matches nobody is watching any more, so their scores are saved, and
+ * closes lobbies nobody joined (freeing their join codes).
+ */
 async function sweep(limit = 5) {
-  const r = await query(`SELECT id FROM matches WHERE phase NOT IN ('done', 'abandoned', 'lobby')
-    AND updated_at < now() - interval '90 seconds' ORDER BY updated_at LIMIT $1`, [limit]);
+  const r = await query(`SELECT id FROM matches WHERE (phase NOT IN ('done', 'abandoned', 'lobby') AND updated_at < now() - interval '90 seconds')
+    OR (phase = 'lobby' AND created_at < now() - make_interval(secs => $2)) ORDER BY updated_at LIMIT $1`, [limit, LOBBY_MS / 1000]);
   for (const { id } of r.rows) {
     await withMatch(id, (e, m) => {
       e.tick(m, Date.now() + 10 * 60 * 1000); // far enough ahead that every timer has run out
       if (m.phase !== 'done') m.phase = 'abandoned';
-    }).catch(() => {});
+    }).catch(async (e) => {
+      // Push it to the back of the queue, so one broken match can't block the others for ever.
+      console.error('sweep failed for a match:', e.message);
+      await query('UPDATE matches SET updated_at = now() WHERE id = $1', [id]).catch(() => {});
+    });
   }
 }
 
-module.exports = { CFG, DATA, seed, games, displayName, withMatch, createMatch, joinMatch, abandonAll, activeMatchIds, hasPlayed, sweep, httpErr };
+/** Runs sweep() at most every 30 s across all instances, whoever happens to ask. */
+async function maybeSweep() {
+  const r = await query(`UPDATE settings SET swept_at = now()
+    WHERE swept_at IS NULL OR swept_at < now() - interval '30 seconds' RETURNING 1`);
+  if (!r.rows.length) return;
+  await sweep();
+  await require('../lib/limit').prune();
+}
+
+module.exports = { CFG, DATA, seed, games, displayName, withMatch, createMatch, joinMatch, abandonAll, activeMatchIds, hasPlayed, sweep, maybeSweep, httpErr };

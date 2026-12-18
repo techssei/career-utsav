@@ -19,7 +19,7 @@ async function join(name, n) {
   people.push(p);
   return p;
 }
-const as = (p, method, url, body) => request(app)[method](`/play/api/${url}`).set('Authorization', `Bearer ${p.token}`).send(body);
+const as = (p, method, url, body) => request(app)[method](`/play/api/${url}`).set('Cookie', `utsav_pass=${p.token}`).send(body);
 const host = (method, url, body) => request(app)[method](`/play/api/host/${url}`).set('x-host-pin', PIN).send(body);
 
 /** Plays a match to the end, answering every question with `pick`. Moves the clock past the
@@ -108,4 +108,47 @@ test('the host console needs its PIN, scores the table once per game, and the bo
   assert.match(stream.text, /^retry: \d+\ndata: \{/);
   const csv = await host('get', 'export?type=scores');
   assert.match(csv.text, /Brands in Disguise,Table,70/);
+});
+
+test('a game counts once its first question is shown, so answers cannot be farmed by quitting', async () => {
+  const p = await join('Farah Khan', 31);
+  const game = G.CFG.games.find((g) => g.modes.includes('online')).id;
+  const id = (await as(p, 'post', 'match/create', { game, mode: 'solo' })).body.id;
+  await query("UPDATE matches SET state = jsonb_set(state, '{phaseAt}', '0') WHERE id = $1", [id]); // skip the countdown
+  assert.equal((await as(p, 'get', `match/${id}`)).body.phase, 'ask');
+  assert.equal((await as(p, 'post', `match/${id}/quit`)).status, 200);
+  const me = (await as(p, 'get', 'me')).body;
+  assert.equal(me.best[game], 0, 'recorded as played, with 0');
+  assert.equal((await as(p, 'post', 'match/create', { game, mode: 'solo' })).status, 409);
+});
+
+test('a results link (the private token) shows results but cannot be used to play', async () => {
+  const p = await join('Gita Rao', 32);
+  assert.equal((await request(app).get('/play/api/me').set('Authorization', `Bearer ${p.token}`)).status, 401);
+  assert.equal((await request(app).get(`/p/${p.token}`)).status, 200);
+});
+
+test('a table score for two players is saved for both or for neither', async () => {
+  const game = G.CFG.games.find((g) => g.modes.includes('offline')).id;
+  const a = await join('Hari Menon', 33);
+  const b = await join('Isha Paul', 34);
+  assert.equal((await host('post', 'score', { game, entries: [{ code: b.code, score: 50 }] })).status, 200);
+  assert.equal((await host('post', 'score', { game, entries: [{ code: a.code, score: 70 }, { code: b.code, score: 40 }] })).status, 409);
+  assert.equal((await as(a, 'get', 'me')).body.best[game], undefined, 'nothing saved for the first player either');
+});
+
+test('bad numbers in a request get a clear answer, not a server error', async () => {
+  assert.equal((await request(app).get('/play/api/leaderboard?limit=-1')).status, 200);
+  assert.equal((await request(app).get('/play/api/leaderboard?limit=1.5')).status, 200);
+  assert.equal((await host('post', 'void', { id: 99999999999 })).status, 404);
+});
+
+test('staff logins can come from ADMIN_USERS (hashes only), and sign in to /admin', async () => {
+  const bcrypt = require('bcryptjs');
+  const users = require('../src/lib/admin-users');
+  await users.load(`kavya|Kavya R|${bcrypt.hashSync('a-long-test-password', 4)}`);
+  assert.throws(() => users.parse('kavya|Kavya|not-a-hash'), /ADMIN_USERS/);
+  const login = (password) => request(app).post('/admin/api/login').set('X-Utsav-Admin', '1').send({ username: 'Kavya', password });
+  assert.equal((await login('wrong-password-here')).status, 401);
+  assert.equal((await login('a-long-test-password')).status, 200);
 });

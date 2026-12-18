@@ -59,7 +59,7 @@ function isRude(name) {
 
 // "Aarav Sharma" -> "Aarav S."
 function displayName(p) {
-  if (!p || p.hidden || isRude(p.name)) return `Player ${p ? p.code : '?'}`;
+  if (!p || p.hidden || isRude(p.name)) return 'Player'; // not the code: codes stay off public screens
   const parts = p.name.split(' ').filter(Boolean);
   const first = parts[0].slice(0, 14);
   const last = parts.length > 1 ? ` ${parts[parts.length - 1][0].toUpperCase()}.` : '';
@@ -75,8 +75,8 @@ function istStamp(ts = Date.now()) {
 
 function csvCell(v) {
   let s = v === null || v === undefined ? '' : String(v);
-  if (/^[=+\-@]/.test(s)) s = "'" + s; // stop spreadsheet formula injection from names
-  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // stop spreadsheet formula injection from names
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 const toCsv = (rows) => rows.map((r) => r.map(csvCell).join(',')).join('\n') + '\n';
 

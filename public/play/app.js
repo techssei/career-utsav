@@ -7,6 +7,7 @@
   const $app = document.getElementById('app');
   const LS = window.localStorage;
   const tryJson = (s) => { try { return JSON.parse(s); } catch (e) { return null; } };
+  const calm = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; // no flashing or shaking for these players
 
   // ---------- tiny DOM helper ----------
   function h(tag, props, ...kids) {
@@ -29,7 +30,9 @@
 
   // ---------- state ----------
   let CFG = null; // /api/config
-  let TOKEN = LS.getItem('utsav_token') || '';
+  // Signed in by the site's httpOnly cookie only. Older versions kept the pass here; a token in
+  // storage overrode the cookie, so a second person on the same phone played as the first.
+  LS.removeItem('utsav_token');
   let PROFILE = tryJson(LS.getItem('utsav_profile'));
   let ME = null;
   let seenResults = new Set(tryJson(LS.getItem('utsav_seen')) || []);
@@ -37,20 +40,15 @@
   const gameOf = (id) => CFG.games.find((g) => g.id === id);
 
   // ---------- network ----------
-  async function api(method, url, body, retry = true) {
+  async function api(method, url, body) {
     let r;
     try {
-      r = await fetch(url, { method, headers: { 'content-type': 'application/json', ...(TOKEN ? { authorization: 'Bearer ' + TOKEN } : {}) }, body: body ? JSON.stringify(body) : undefined });
+      r = await fetch(url, { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(10000) });
     } catch (e) { throw Object.assign(new Error('No internet. Check your connection and try again.'), { net: true }); }
     const j = await r.json().catch(() => ({}));
-    if (r.status === 401 && retry && PROFILE) { await relogin(); return api(method, url, body, false); }
+    // 401: signed out or removed by the stall. The caller shows the sign-up form; nobody is re-registered silently.
     if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong'), { status: r.status });
     return j;
-  }
-  async function relogin() {
-    const j = await fetch('api/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...PROFILE, consent: true }) }).then((r) => r.json());
-    if (!j.token) throw new Error('Please register again');
-    TOKEN = j.token; LS.setItem('utsav_token', TOKEN);
   }
 
   // ---------- sound, vibration, confetti ----------
@@ -74,6 +72,7 @@
 
   const fx = document.getElementById('fx'); const fctx = fx.getContext('2d'); let parts = []; let fxRun = false;
   function confetti(n = 110) {
+    if (calm()) return;
     fx.width = innerWidth * devicePixelRatio; fx.height = innerHeight * devicePixelRatio;
     const cols = ['#FDB827', '#18B4E8', '#F59CB8', '#12A663', '#F7771F', '#6A5CD6', '#EF4B3A'];
     for (let i = 0; i < n; i++) parts.push({ x: innerWidth / 2, y: innerHeight * 0.45, vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 15 - 4, r: Math.random() * 6 + 4, c: cols[i % cols.length], a: Math.random() * 6, va: (Math.random() - 0.5) * 0.4, life: 1 });
@@ -94,7 +93,8 @@
 
   // ---------- helpers ----------
   function stopLoop() { if (activeLoop) { activeLoop(); activeLoop = null; } stopAll(); }
-  function screen(...kids) { $app.replaceChildren(...kids.flat(Infinity).filter(Boolean)); window.scrollTo(0, 0); }
+  let keepScroll = false; // set only by the home screen's quiet refresh
+  function screen(...kids) { const y = window.scrollY; $app.replaceChildren(...kids.flat(Infinity).filter(Boolean)); window.scrollTo(0, keepScroll ? y : 0); }
   function topbar(right) {
     return h('div', { class: 'topbar' }, h('img', { src: 'img/ssei-logo-navy.png', alt: 'SSEI' }), right || h('div', { class: 'row' },
       h('button', { class: 'chip', 'aria-label': 'Sound', onclick: (e) => { muted = !muted; LS.setItem('utsav_mute', muted ? '1' : '0'); e.currentTarget.textContent = muted ? '🔇' : '🔊'; } }, muted ? '🔇' : '🔊')));
@@ -123,9 +123,9 @@
   let ambEl = null; let ambKey = '';
   const rnd = (a, b) => a + Math.random() * (b - a);
   function ambStop() { if (ambEl) { ambEl.remove(); ambEl = null; } $app.classList.remove('quake', 'glitch', 'sway'); }
-  function appFx(c) { $app.classList.remove('quake', 'glitch', 'sway'); void $app.offsetWidth; $app.classList.add(c); setTimeout(() => $app.classList.remove(c), 2600); }
+  function appFx(c) { if (calm()) return; $app.classList.remove('quake', 'glitch', 'sway'); void $app.offsetWidth; $app.classList.add(c); setTimeout(() => $app.classList.remove(c), 2600); }
   function ambient(spec) {
-    ambStop(); if (!spec) return;
+    ambStop(); if (!spec || calm()) return;
     const [kind, sym] = spec.split(':');
     const el = h('div', { class: 'amb ' + kind }); ambEl = el; document.body.insertBefore(el, $app);
     const add = (cls, style, txt) => el.append(h('i', { class: cls, style }, txt));
@@ -165,7 +165,7 @@
   function registerScreen(prefill = {}) {
     stopLoop();
     let stream = prefill.stream || '';
-    const err = h('div', { class: 'err hide' });
+    const err = h('div', { class: 'err hide', role: 'alert', 'aria-live': 'polite' });
     const name = h('input', { id: 'f-name', placeholder: 'Your name', autocomplete: 'name', maxlength: 40, value: prefill.name || '' });
     const mobile = h('input', { id: 'f-mobile', placeholder: '98765 43210', type: 'tel', inputmode: 'numeric', autocomplete: 'tel-national', maxlength: 14, value: prefill.mobile || '' });
     const email = h('input', { id: 'f-email', placeholder: 'you@email.com', type: 'email', autocomplete: 'email', value: prefill.email || '' });
@@ -176,9 +176,11 @@
       e.preventDefault(); err.classList.add('hide'); go.disabled = true;
       try {
         const body = { name: name.value, mobile: mobile.value, email: email.value, stream, consent: consent.checked };
-        const j = await fetch('api/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(async (r) => { const d = await r.json(); if (!r.ok) throw new Error(d.error); return d; });
-        TOKEN = j.token; PROFILE = { name: name.value, mobile: mobile.value, email: email.value, stream };
-        LS.setItem('utsav_token', TOKEN); LS.setItem('utsav_profile', JSON.stringify(PROFILE));
+        const j = await fetch('api/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(10000) })
+          .catch(() => { throw new Error('No internet. Check your connection and try again.'); })
+          .then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error); return d; });
+        PROFILE = { name: name.value, mobile: mobile.value, email: email.value, stream };
+        LS.setItem('utsav_profile', JSON.stringify(PROFILE));
         ME = j.me; for (const r of ME.results) seenResults.add(r.id); saveSeen();
         sfx.win(); confetti(70); homeScreen(true);
       } catch (ex) { err.textContent = ex.message || 'Please check your details.'; err.classList.remove('hide'); go.disabled = false; buzz(80); }
@@ -186,7 +188,7 @@
       h('div', { class: 'field' }, h('label', { for: 'f-name' }, 'Your name'), name),
       h('div', { class: 'field' }, h('label', { for: 'f-mobile' }, 'Mobile number'), h('div', { class: 'prefix' }, h('span', {}, '+91'), mobile)),
       h('div', { class: 'field' }, h('label', { for: 'f-email' }, 'Email'), email),
-      h('div', { class: 'field' }, h('label', {}, 'Your stream (optional)'), h('div', { class: 'chips' }, chipEls)),
+      h('div', { class: 'field' }, h('label', { id: 'f-stream' }, 'Your stream (optional)'), h('div', { class: 'chips', role: 'group', 'aria-labelledby': 'f-stream' }, chipEls)),
       h('label', { class: 'consent' }, consent, h('span', {}, 'I agree that SSEI can message or email me my results and tell me about courses and events. (Under 18? Please check with a parent or guardian.)')),
       err, go);
     setPage('');
@@ -213,7 +215,13 @@
       while (alive) {
         await new Promise((r) => setTimeout(r, 5000));
         if (!alive) return;
-        try { await refreshMe(); if (!document.querySelector('.scrim')) paintHome(false); checkNewResults(); } catch (e) { /* keep trying */ }
+        if (document.hidden) continue;
+        try {
+          const before = JSON.stringify(ME); await refreshMe();
+          // Repaint only when something changed, and keep the player where they were on the page.
+          if (JSON.stringify(ME) !== before && !document.querySelector('.scrim')) { keepScroll = true; try { paintHome(false); } finally { keepScroll = false; } }
+          checkNewResults();
+        } catch (e) { if (e.status === 401) { alive = false; ME = null; return registerScreen(PROFILE || {}); } /* otherwise keep trying */ }
       }
     };
     loop(); activeLoop = () => { alive = false; };
@@ -259,7 +267,7 @@
     );
     screen(snow(), topbar(), header, codecard, rankline, h('div', { class: 'sect' }, '🎮 Pick your game'), h('div', { class: 'small', style: 'font-weight:800;margin:-4px 0 12px' }, '☝️ One try per game, so make it count!'), grid, santa,
       h('div', { class: 'center small muted mt2' }, 'Need help? Ask anyone at the SSEI stall, or call ', h('a', { class: 'link', href: 'tel:' + CFG.event.phone.replace(/\s/g, '') }, CFG.event.phone)),
-      h('div', { class: 'center mt' }, h('button', { class: 'small muted', style: 'text-decoration:underline', onclick: () => { if (confirm('Switch to a different player on this phone?')) { fetch('api/logout', { method: 'POST' }).catch(() => {}); LS.removeItem('utsav_token'); LS.removeItem('utsav_profile'); TOKEN = ''; PROFILE = null; ME = null; seenResults = new Set(); saveSeen(); registerScreen(); } } }, 'Not you? Switch player')));
+      h('div', { class: 'center mt' }, h('button', { class: 'small muted', style: 'text-decoration:underline', onclick: () => { if (confirm('Switch to a different player on this phone?')) { fetch('api/logout', { method: 'POST' }).catch(() => {}); LS.removeItem('utsav_profile'); PROFILE = null; ME = null; seenResults = new Set(); saveSeen(); registerScreen(); } } }, 'Not you? Switch player')));
   }
 
   // ---------- sheets ----------
@@ -284,7 +292,7 @@
     if (gm.offline && !played) {
       btns.push(inQueue
         ? h('div', { class: 'card center' }, h('div', { class: 'bigcode', style: 'font-size:44px' }, ME.player.code), h('div', { class: 'small' }, "You're in the queue! Go to the table and show this code to the host."),
-          h('button', { class: 'small muted mt', style: 'text-decoration:underline', onclick: async () => { await api('POST', 'api/queue/leave', { game: gm.id }); await refreshMe(); gameSheet(gm); } }, 'Leave the queue'))
+          h('button', { class: 'small muted mt', style: 'text-decoration:underline', onclick: async () => { try { await api('POST', 'api/queue/leave', { game: gm.id }); await refreshMe(); gameSheet(gm); } catch (e) { toast(e.message); } } }, 'Leave the queue'))
         : h('button', { class: gm.online ? 'btn alt' : 'btn', onclick: async () => { try { await api('POST', 'api/queue/join', { game: gm.id }); await refreshMe(); sfx.good(); gameSheet(gm); } catch (e) { toast(e.message); } } }, '🪑 Play at the table', h('span', { class: 'sub' }, 'Join the queue, a host runs it live')));
     }
     if (!played && !gm.online && !gm.offline) btns.push(h('div', { class: 'card center muted' }, '🔒 This table is closed for the moment. Ask the team at the stall!'));
@@ -316,7 +324,7 @@
 
   async function leaderboardSheet() {
     let lb; try { lb = await api('GET', 'api/leaderboard?limit=12'); await refreshMe(); } catch (e) { return toast(e.message); }
-    const rows = lb.top.map((r) => h('div', { class: 'lb-row' + (r.code === ME.player.code ? ' me' : '') }, h('div', { class: 'r' }, '#' + r.rank), h('div', { class: 'grow' }, r.name), h('div', { class: 't' }, r.total)));
+    const rows = lb.top.map((r) => h('div', { class: 'lb-row' + (r.you ? ' me' : '') }, h('div', { class: 'r' }, '#' + r.rank), h('div', { class: 'grow' }, r.name), h('div', { class: 't' }, r.total)));
     sheet('#FDB827', h('h2', { class: 'center' }, '📺 Live scoreboard'), h('p', { class: 'center muted small' }, `Top players across all games. You are #${ME.rank || '-'} of ${lb.of}.`), rows.length ? rows : h('div', { class: 'card center muted' }, 'Nobody yet. Be the first!'),
       h('button', { class: 'btn alt mt', onclick: closeSheet }, 'Close'));
   }
@@ -372,9 +380,15 @@
 
     const gm = () => gameOf(v.game);
     async function poll() {
+      let fails = 0;
       while (alive) {
-        try { const nv = await api('GET', 'api/match/' + id); apply(nv); } catch (e) { if (e.status === 404 || e.status === 403) { alive = false; return homeScreen(); } }
-        await new Promise((r) => setTimeout(r, v && v.phase === 'ask' ? 900 : 700));
+        if (document.hidden) { await new Promise((r) => setTimeout(r, 1000)); continue; } // nothing to watch: no requests
+        try { const nv = await api('GET', 'api/match/' + id); fails = 0; if (!alive) return; apply(nv); } catch (e) {
+          if (e.status === 404 || e.status === 403 || e.status === 401) { alive = false; ME = null; return homeScreen(); }
+          fails++;
+        }
+        if (v && (v.phase === 'done' || v.phase === 'abandoned')) return; // final: nothing more will change
+        await new Promise((r) => setTimeout(r, fails ? Math.min(8000, 700 * 2 ** fails) : v && v.phase === 'ask' ? 900 : 700));
       }
     }
     function apply(nv) {
@@ -414,7 +428,11 @@
     }
     async function act(path, body) {
       if (busy) return; busy = true;
-      try { apply(await api('POST', `api/match/${id}/${path}`, body)); } catch (e) { toast(e.message); } finally { busy = false; }
+      try { apply(await api('POST', `api/match/${id}/${path}`, body)); } catch (e) {
+        toast(e.message);
+        // The answer didn't reach the server: take back "Locked in" so they can answer again.
+        if (path === 'answer' && v && v.you && v.qIndex === body.q && v.phase === 'ask') { v.you.answered = false; v.you.choice = null; sig = ''; draw(); }
+      } finally { busy = false; }
     }
 
     function bar() {
@@ -487,7 +505,7 @@
         hero = h('div', { class: 'qhero' }, h('div', { class: 'emojis' }, q.emojis.split(/\s+/).filter(Boolean).map((e, i) => h('span', { style: `animation-delay:${i * 0.18}s` }, e + ' '))), h('p', { class: 'small muted' }, 'What is it?'));
         list = h('div', { class: 'opts two' }, q.options.map((o) => h('button', { class: 'opt' + cls(o.k), onclick: () => onPick(o.k) }, h('span', {}, o.label), tags(o.k))));
       } else if (kind === 'logo') {
-        const box = h('div', { class: 'logobox' }, h('div', { class: 'logoart', html: window.logoSvg(q.logo) }));
+        const box = h('div', { class: 'logobox' }, h('div', { class: 'logoart', html: q.art }));
         if (!reveal && !v.you.answered) {
           const cols = ['#EF4B3A', '#FDB827', '#18B4E8', '#12A663', '#F59CB8', '#6A5CD6'];
           const order = Array.from({ length: 16 }, (_, i) => (i * 7 + v.qIndex * 3) % 16);
@@ -619,7 +637,7 @@
     try { CFG = await fetch('api/config').then((r) => r.json()); } catch (e) { screen(h('div', { class: 'card center mt2' }, 'Can’t reach the game server. Please check your internet and refresh.')); return; }
     garland();
     // Signed up on the home page? The site's cookie signs them in here.
-    if (!TOKEN) { try { await refreshMe(); } catch (e) { return registerScreen(PROFILE || {}); } }
+    try { await refreshMe(); } catch (e) { return registerScreen(PROFILE || {}); }
     homeScreen();
   }
   boot();

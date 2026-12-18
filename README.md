@@ -77,25 +77,34 @@ minute. It is one way: the sheet never changes the site.
 
 Add your own columns for automations ("Email sent") anywhere; they stay with their row and are
 never overwritten. Removed players and scores stay in the sheet with the status "Removed".
-The sheet holds phone numbers and emails, and its Results page links open without a login, so
+The sheet holds phone numbers and emails, and its Results page links open without a login (they show results only: they can't be used to play), so
 share it only with people who need it.
 
 ## Deploy (Netlify)
 
 `main` on GitHub deploys to Netlify by itself. `netlify.toml` sends every request to one function
-(`netlify/functions/app.js`); on its first request it creates or updates the tables and adds
-the six games, so there is no separate migrate step.
+(`netlify/functions/app.mjs`, a modern function wrapping the Express app); on its first request it
+creates or updates the tables, adds the six games and the staff logins from `ADMIN_USERS`, so there
+is no separate migrate step. Files in `public/` are served by Netlify directly, with the security
+headers set in `netlify.toml`.
 
-Environment variables on Netlify:
+The database is Netlify Database. Having `@netlify/database` in `package.json` makes each build
+connect it: production gets the main database, deploy previews get their own branch of it. Netlify
+hands the connection to the function at run time (`NETLIFY_DB_URL`); the production database can't
+be written from outside Netlify (it only gives out a read-only connection string for it).
+
+Environment variables on Netlify (set as secrets):
 
 | Name | What |
 |---|---|
-| `NETLIFY_DATABASE_URL` or `DATABASE_URL` | The Postgres database. Netlify DB sets the first by itself. |
 | `SESSION_SECRET` | 40+ random characters. |
-| `HOST_PIN` | PIN for `/play/host`. The console is off without it. |
-| `SHEET_KEY` | The key the Google Sheet uses (see above). |
+| `HOST_PIN` | PIN for `/play/host`, 8+ characters (12+ random is better). The console is off without it. Wrong PINs are limited to 10 per 15 minutes per network. |
+| `ADMIN_USERS` | Staff logins for `/admin`, one per line: `username\|Display name\|bcrypt hash`. Make a line with `npm run admin:create -- --env kavya "Kavya"` (asks for the password, prints the line; only the hash is stored). |
+| `SHEET_KEY` | The key the Google Sheet uses (see above), 32+ characters. |
+| `DATABASE_URL` | Only to use a different Postgres (e.g. Supabase) instead of Netlify Database. |
 
-Staff logins for `/admin`: run `npm run admin:create -- kavya "Kavya"` with `DATABASE_URL` set to the Netlify database. The host console only needs the PIN.
+Elsewhere (`npm start`, Vercel), staff logins can be added straight into the database:
+`npm run admin:create -- kavya "Kavya"` with `DATABASE_URL` set.
 
 `vercel.json` and `api/index.js` are the earlier Vercel setup; Netlify ignores them.
 

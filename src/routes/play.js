@@ -15,6 +15,8 @@ const { wrap } = require('../lib/http');
 const G = require('../games');
 const U = require('../games/util');
 const { hostScript } = require('../games/engine');
+const limit = require('../lib/limit');
+const { pool } = require('../db/pool');
 
 const router = express.Router();
 const STREAMS = ['Commerce', 'Science', 'Arts', 'Other'];
@@ -37,7 +39,10 @@ const registerLimiter = rateLimit({
 // ---------- who is asking ----------
 const cookieToken = (req) => ((req.headers.cookie || '').match(/(?:^|;\s*)utsav_pass=([\w-]{24})(?:;|$)/) || [])[1];
 async function auth(req) {
-  const token = (req.get('authorization') || '').replace(/^Bearer /, '') || cookieToken(req);
+  // Only the httpOnly cookie signs a player in. On a shared phone it belongs to whoever signed up
+  // last, and a results link (/p/<token>, e.g. from the Google Sheet) only shows results: it can't
+  // be used to play, or to use up, someone else's games.
+  const token = cookieToken(req);
   const p = token && (await repos.players.byToken(token));
   if (!p) throw err(401, 'Please sign in again');
   return p;
@@ -45,9 +50,19 @@ async function auth(req) {
 const passCookie = (res, token) => res.cookie('utsav_pass', token, { httpOnly: true, sameSite: 'lax', secure: config.isProd, maxAge: 7 * 24 * 3600 * 1000 });
 
 const digest = (s) => crypto.createHash('sha256').update(String(s)).digest();
-function hostAuth(req) {
-  if (!config.HOST_PIN) throw err(503, 'The host console is off. Set HOST_PIN on the server.');
-  if (!crypto.timingSafeEqual(digest(req.get('x-host-pin') || ''), digest(config.HOST_PIN))) throw err(401, 'Wrong host PIN');
+/** A stable, meaningless id for a leaderboard row (the TV animates rows by it). */
+const rowKey = (id) => crypto.createHmac('sha256', config.SESSION_SECRET).update(`row:${id}`).digest('base64url').slice(0, 12);
+/** A row id from the request, or 0 (matches nothing) if it isn't a positive int4. */
+const dbId = (x) => { const n = Number(x); return Number.isInteger(n) && n > 0 && n <= 2147483647 ? n : 0; };
+async function hostAuth(req) {
+  if (!config.HOST_PIN) throw err(503, 'The host console is off. Set HOST_PIN (8+ characters) on the server.');
+  // Failed PINs are counted in the database, so guessing can't be spread over many instances.
+  const key = `host-fail:${req.ip}`;
+  if (await limit.over(key, 10, 900)) throw err(429, 'Too many wrong PINs. Wait 15 minutes.');
+  if (!crypto.timingSafeEqual(digest(req.get('x-host-pin') || ''), digest(config.HOST_PIN))) {
+    await limit.hit(key);
+    throw err(401, 'Wrong host PIN');
+  }
 }
 
 // ---------- shared views ----------
@@ -100,13 +115,16 @@ async function meView(p) {
 async function board(limit) {
   const r = await query(`SELECT l.rank, l.player_id, p.code, p.name, p.hidden, l.points, l.games FROM leaderboard l
     JOIN players p ON p.id = l.player_id ORDER BY l.rank LIMIT $1`, [limit]);
-  return r.rows.map((x) => ({ id: x.player_id, code: x.code, rank: x.rank, name: G.displayName(x), total: x.points, played: x.games }));
+  // No player codes on public screens: anyone could give a leader's code at a table and use up
+  // their game. Rows get an opaque key instead.
+  return r.rows.map((x) => ({ id: x.player_id, key: rowKey(x.player_id), rank: x.rank, name: G.displayName(x), total: x.points, played: x.games }));
 }
 
 // ---------- player ----------
 router.get('/api/config', wrap(async (_req, res) => res.json(await config_())));
 
 router.post('/api/register', registerLimiter, wrap(async (req, res) => {
+  if (await limit.count(`signup:${req.ip}`, 400, 600)) throw err(429, 'Too many sign-ups from this network. Wait a few minutes, or ask our team at the stall.');
   const { data, errors } = v.check(v.registration, { name: req.body.name, phone: req.body.mobile, email: req.body.email, role: 'student' });
   if (errors) throw err(400, Object.values(errors)[0]);
   if (!req.body.consent) throw err(400, 'Please tick the box so we can send your results.');
@@ -120,12 +138,18 @@ router.post('/api/register', registerLimiter, wrap(async (req, res) => {
 
 router.post('/api/logout', (_req, res) => { res.clearCookie('utsav_pass'); res.json({ ok: true }); });
 
-router.get('/api/me', wrap(async (req, res) => res.json(await meView(await auth(req)))));
+router.get('/api/me', wrap(async (req, res) => {
+  const me = await auth(req);
+  await G.maybeSweep(); // finish matches nobody is watching, even when no TV is open
+  res.json(await meView(me));
+}));
 
 router.get('/api/leaderboard', wrap(async (req, res) => {
-  const top = await board(Math.min(Number(req.query.limit) || 10, 30));
+  const top = await board(Math.max(1, Math.min(parseInt(req.query.limit, 10) || 10, 30)));
+  const tok = cookieToken(req);
+  const me = tok ? await repos.players.byToken(tok) : null;
   const of = (await query('SELECT count(*)::int AS n FROM leaderboard')).rows[0].n;
-  res.json({ top: top.map(({ id, ...x }) => x), of });
+  res.json({ top: top.map(({ id, ...x }) => ({ ...x, you: !!me && me.id === id })), of });
 }));
 
 // ---------- matches ----------
@@ -137,8 +161,15 @@ router.post('/api/match/create', wrap(async (req, res) => {
 
 router.post('/api/match/join', wrap(async (req, res) => {
   const me = await auth(req);
-  const m = await G.joinMatch(me.id, req.body.code);
-  res.json({ id: m.id });
+  const key = `join-fail:${req.ip}`;
+  if (await limit.over(key, 30, 600)) throw err(429, 'Too many wrong match codes. Wait a few minutes.');
+  try {
+    const m = await G.joinMatch(me.id, req.body.code);
+    res.json({ id: m.id });
+  } catch (e) {
+    if (e.status === 404) await limit.hit(key);
+    throw e;
+  }
 }));
 
 async function matchRoute(req, res, action) {
@@ -189,7 +220,7 @@ function joinUrl(req, s) {
   return `${req.protocol}://${req.get('host')}/`;
 }
 async function tvState(req) {
-  await G.sweep();
+  await G.maybeSweep();
   const [list, s, top, counts, recent] = await Promise.all([
     G.games(), settings(), board(12),
     query(`SELECT (SELECT count(*) FROM players WHERE removed_at IS NULL)::int AS players,
@@ -208,7 +239,7 @@ async function tvState(req) {
     t: Date.now(), joinUrl: joinUrl(req, s), announcement: s.announcement,
     games: list.map((g) => ({ id: g.id, name: g.name, short: g.short, emoji: g.emoji, color: g.color })),
     maxTotal: 100,
-    top: top.map((r) => ({ code: r.code, rank: r.rank, name: r.name, total: r.total, played: r.played, best: best[r.id] || {} })),
+    top: top.map((r) => ({ key: r.key, rank: r.rank, name: r.name, total: r.total, played: r.played, best: best[r.id] || {} })),
     counts: counts.rows[0],
     recent: recent.rows.map((x) => ({ id: x.id, ts: new Date(x.created_at).getTime(), name: G.displayName(x), game: x.slug, score: x.score, mode: mode(x.mode) }))
   };
@@ -223,7 +254,7 @@ router.get('/api/tv/stream', wrap(async (req, res) => {
 
 // ---------- host console ----------
 const host = express.Router();
-router.use('/api/host', (req, _res, next) => { try { hostAuth(req); next(); } catch (e) { next(e); } }, host);
+router.use('/api/host', (req, _res, next) => { hostAuth(req).then(() => next(), next); }, host);
 
 async function playerCard(where, param) {
   const r = await query(`SELECT * FROM players WHERE removed_at IS NULL AND ${where}`, [param]);
@@ -299,23 +330,38 @@ host.post('/score', wrap(async (req, res) => {
   for (const r of rows) {
     if (await G.hasPlayed(r.p.id, g.id)) throw err(409, `${r.p.name} has already played ${g.name} (each game counts once). If that was a mistake, press Remove on the old score first.`);
   }
+  // Both players are saved together or not at all, so an error never leaves half a match.
+  const ids = [];
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    for (const [i, r] of rows.entries()) {
+      const other = rows[1 - i];
+      r.result = rows.length === 1 ? 'solo' : r.sc === other.sc ? 'tie' : r.sc > other.sc ? 'won' : 'lost';
+      const ins = await client.query(`INSERT INTO plays (request_id, player_id, game_id, score, points, mode, result, opponent_id)
+        VALUES ($1,$2,$3,$4,$4,'table',$5,$6) ON CONFLICT (player_id, game_id) WHERE voided_at IS NULL DO NOTHING RETURNING id`,
+      [crypto.randomUUID(), r.p.id, g.dbId, r.sc, r.result, other ? other.p.id : null]);
+      if (!ins.rows.length) throw err(409, `${r.p.name} has already played ${g.name}.`);
+      await client.query('DELETE FROM table_queue WHERE player_id = $1 AND game_slug = $2', [r.p.id, g.id]);
+      ids.push(ins.rows[0].id);
+    }
+    await client.query('COMMIT');
+  } catch (e) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw e;
+  } finally {
+    client.release();
+  }
   const saved = [];
   for (const [i, r] of rows.entries()) {
-    const other = rows[1 - i];
-    const result = rows.length === 1 ? 'solo' : r.sc === other.sc ? 'tie' : r.sc > other.sc ? 'won' : 'lost';
-    const ins = await query(`INSERT INTO plays (request_id, player_id, game_id, score, points, mode, result, opponent_id)
-      VALUES ($1,$2,$3,$4,$4,'table',$5,$6) ON CONFLICT (player_id, game_id) WHERE voided_at IS NULL DO NOTHING RETURNING id`,
-    [crypto.randomUUID(), r.p.id, g.dbId, r.sc, result, other ? other.p.id : null]);
-    if (!ins.rows.length) throw err(409, `${r.p.name} has already played ${g.name}.`);
-    await query('DELETE FROM table_queue WHERE player_id = $1 AND game_slug = $2', [r.p.id, g.id]);
     const rk = await rankOf(r.p.id);
-    saved.push({ id: String(ins.rows[0].id), code: r.p.code, name: r.p.name, score: r.sc, result, total: rk.total, rank: rk.rank });
+    saved.push({ id: String(ids[i]), code: r.p.code, name: r.p.name, score: r.sc, result: r.result, total: rk.total, rank: rk.rank });
   }
   res.json({ saved });
 }));
 
 host.post('/void', wrap(async (req, res) => {
-  const r = await query('UPDATE plays SET voided_at = now() WHERE id = $1 AND voided_at IS NULL RETURNING id', [Number(req.body.id) || 0]);
+  const r = await query('UPDATE plays SET voided_at = now() WHERE id = $1 AND voided_at IS NULL RETURNING id', [dbId(req.body.id)]);
   if (!r.rows.length) throw err(404, 'Score not found or already removed');
   res.json({ ok: true });
 }));
@@ -345,7 +391,7 @@ host.get('/script', wrap(async (req, res) => {
 }));
 
 host.post('/queue/remove', wrap(async (req, res) => {
-  await query('DELETE FROM table_queue WHERE id = $1', [Number(req.body.id) || 0]);
+  await query('DELETE FROM table_queue WHERE id = $1', [dbId(req.body.id)]);
   res.json({ ok: true });
 }));
 

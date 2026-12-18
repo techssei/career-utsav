@@ -11,6 +11,7 @@ const repos = require('../repos');
 const v = require('../lib/validate');
 const { pool } = require('../db/pool');
 const { wrap, revParam } = require('../lib/http');
+const limit = require('../lib/limit');
 
 const router = express.Router();
 
@@ -39,13 +40,22 @@ const loginLimiter = rateLimit({
   message: { error: 'Too many attempts. Wait 15 minutes and try again.' }
 });
 // Compared when the username is unknown, so response time doesn't reveal who has an account.
-const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 12);
+// Precomputed (bcrypt of a throwaway string, cost 12) so cold starts don't spend time hashing.
+const DUMMY_HASH = '$2a$12$a2Pna0dS3OMthFYZcdZgHOfkfGQ3DjYpKqnHfYnq/7u2rJNgIJ1Ee';
 
 router.get('/login', (req, res) => (req.admin ? res.redirect('/admin') : res.render('login.njk')));
 router.post('/api/login', loginLimiter, wrap(async (req, res) => {
-  const user = await repos.admins.byUsername(String(req.body.username || '').trim());
+  const name = String(req.body.username || '').trim().toLowerCase().slice(0, 60);
+  const keys = [`admin-fail:${req.ip}|${name}`, `admin-fail:${req.ip}`];
+  if ((await limit.over(keys[0], 10, 900)) || (await limit.over(keys[1], 50, 900))) {
+    return res.status(429).json({ error: 'Too many attempts. Wait 15 minutes and try again.' });
+  }
+  const user = await repos.admins.byUsername(name);
   const ok = await bcrypt.compare(String(req.body.password || ''), user ? user.password_hash : DUMMY_HASH);
-  if (!user || !ok) return res.status(401).json({ error: 'That username and password don\'t match.' });
+  if (!user || !ok) {
+    await Promise.all(keys.map(limit.hit));
+    return res.status(401).json({ error: 'That username and password don\'t match.' });
+  }
   await new Promise((resolve, reject) => req.session.regenerate((e) => (e ? reject(e) : resolve())));
   req.session.adminId = user.id;
   res.json({ ok: true });

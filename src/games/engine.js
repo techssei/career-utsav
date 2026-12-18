@@ -52,7 +52,8 @@ function buildQuestions(game, data, rand, seen) {
       const best = opts.indexOf(q.name);
       return {
         qid: q.id, max: 10,
-        pub: { kind: 'logo', logo: q.id, options: opts.map((o, k) => ({ k, label: o })) },
+        // The drawing, not the id: the id is the brand's name (see logoArt in src/games/index.js).
+        pub: { kind: 'logo', art: data.logoArt[q.id], options: opts.map((o, k) => ({ k, label: o })) },
         // faster = more points: the logo peels open as the clock runs
         score: (c, frac = 0) => (c === best ? (frac <= 0.35 ? 10 : frac <= 0.6 ? 8 : frac <= 0.85 ? 6 : 4) : 0),
         reveal: () => ({ best, answer: q.name, fact: q.fact }),
@@ -173,8 +174,9 @@ class Engine {
     if (m.phase === 'done' || m.phase === 'abandoned') return;
     if (m.phase === 'lobby') m.phase = 'abandoned';
     else if (m.players.length === 1) {
-      // a game you started counts as played: keep the score you had so far
-      if (m.players[0].answers.some((r) => r && !r.timeout)) this._finish(m, Date.now()); else m.phase = 'abandoned';
+      // A game counts once its first question has been shown (the answers are revealed as it
+      // goes), so quitting or letting every question time out can't be used to learn them.
+      if (m.qIndex >= 0) this._finish(m, Date.now()); else m.phase = 'abandoned';
     } else m.dropped = (m.dropped || []).concat(playerCode); // opponent keeps playing, leaver times out
   }
 
@@ -272,7 +274,7 @@ class Engine {
     if (!m.recorded) {
       m.recorded = true;
       m.players.forEach((p, i) => {
-        if (!p.answers.some((r) => r && !r.timeout)) return; // never answered anything: don't record
+        if (m.qIndex < 0) return; // no question was ever shown: nothing to record
         const opp = m.players[1 - i];
         const result = m.players.length === 1 ? 'solo' : winner === 'tie' ? 'tie' : winner === i ? 'won' : 'lost';
         const row = this.store.addScore({

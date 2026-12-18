@@ -35,11 +35,11 @@
       s.recent.slice(0, 6).forEach((r) => { const g = gameById[r.game] || { emoji: '🎮', name: r.game }; const e = el('div', 'ev'); e.append(el('span', 'e', g.emoji)); const t = el('span'); t.append(document.createTextNode('')); const b = el('b', '', r.name); t.append(b, document.createTextNode(` scored ${r.score} in ${g.name}`)); e.append(t); feed.append(e); });
     }
     // board
-    const H = rowH(); const top = s.top.slice(0, SLOTS); const keep = new Set(top.map((p) => p.code));
+    const H = rowH(); const top = s.top.slice(0, SLOTS); const keep = new Set(top.map((p) => p.key));
     for (const [code, r] of rows) if (!keep.has(code) && !code.startsWith('ghost')) { r.style.opacity = 0; setTimeout(() => { r.remove(); rows.delete(code); }, 700); }
     top.forEach((p, i) => {
-      let r = rows.get(p.code);
-      if (!r) { r = makeRow(p, s.games); rows.set(p.code, r); board.append(r); r.style.transform = `translateY(${i * H}px)`; requestAnimationFrame(() => requestAnimationFrame(() => r.classList.remove('enter'))); }
+      let r = rows.get(p.key);
+      if (!r) { r = makeRow(p, s.games); rows.set(p.key, r); board.append(r); r.style.transform = `translateY(${i * H}px)`; requestAnimationFrame(() => requestAnimationFrame(() => r.classList.remove('enter'))); }
       r.style.height = (H - 8) + 'px';
       r.style.transform = `translateY(${i * H}px)`;
       r.className = 'brow' + (p.rank <= 3 ? ' r' + p.rank : '');
@@ -58,24 +58,35 @@
       r.append(el('div', 'rk', '#' + (i + 1)), el('div', 'nm', i === top.length ? 'Your name could be here' : '')); rows.set('ghost' + i, r); board.append(r);
     }
     // new leader celebration
-    if (top[0] && !firstPaint && leader && leader !== top[0].code && top[0].total > 0) celebrate(top[0].name);
-    leader = top[0] ? top[0].code : null; firstPaint = false;
+    if (top[0] && !firstPaint && leader && leader !== top[0].key && top[0].total > 0) celebrate(top[0].name);
+    leader = top[0] ? top[0].key : null; firstPaint = false;
   }
 
   function celebrate(name) {
     const c = document.getElementById('crown'); c.textContent = '👑 NEW LEADER: ' + name; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show');
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; // the crown text is enough
     const fx = document.getElementById('fx'); const x = fx.getContext('2d'); fx.width = innerWidth; fx.height = innerHeight;
     const cols = ['#FDB827', '#18B4E8', '#F59CB8', '#12A663', '#F7771F', '#EF4B3A']; let ps = [];
     for (let i = 0; i < 220; i++) ps.push({ x: innerWidth / 2, y: innerHeight / 2, vx: (Math.random() - .5) * 34, vy: -Math.random() * 30 - 4, r: Math.random() * 9 + 5, c: cols[i % 6], l: 1 });
     (function step() { x.clearRect(0, 0, fx.width, fx.height); ps = ps.filter((p) => p.l > 0); ps.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += .8; p.l -= .008; x.globalAlpha = Math.max(p.l, 0); x.fillStyle = p.c; x.fillRect(p.x, p.y, p.r * 2, p.r); }); if (ps.length) requestAnimationFrame(step); else x.clearRect(0, 0, fx.width, fx.height); })();
   }
 
-  // live feed with auto-reconnect + a slow safety poll
+  // Live feed: one request every 4 s while the screen is showing, slower after failures.
+  // (The server can't hold a stream open on a serverless host, so the old stream was a poll anyway.)
   const conn = document.getElementById('conn');
   function connect() {
-    const es = new EventSource('api/tv/stream');
-    es.onmessage = (e) => { conn.textContent = ''; render(JSON.parse(e.data)); };
-    es.onerror = () => { conn.textContent = 'reconnecting…'; };
+    let fails = 0;
+    const tick = async () => {
+      if (!document.hidden) {
+        try {
+          const r = await fetch('api/tv', { signal: AbortSignal.timeout(10000) });
+          if (!r.ok) throw new Error(r.status);
+          const s = await r.json(); fails = 0; conn.textContent = ''; render(s);
+        } catch (e) { fails++; conn.textContent = 'reconnecting…'; }
+      }
+      setTimeout(tick, fails ? Math.min(30000, 4000 * 2 ** fails) : 4000);
+    };
+    tick();
   }
   (function garland() {
     const g = document.getElementById('garland'); const W = 1920; const n = 34; const seg = W / n; const cols = ['#EF4B3A', '#FDB827', '#12A663', '#18B4E8', '#F59CB8', '#F7771F'];
@@ -83,6 +94,5 @@
     g.innerHTML = `<div><svg viewBox="0 0 ${W} 34" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#14214F" stroke-width="3"/></svg></div>` + Array.from({ length: n }, (_, i) => `<i style="left:calc(${((i + .5) / n) * 100}% - 6px);--bc:${cols[i % 6]};animation-delay:${-(i % 5) * .35}s,${-(i % 4) * .6}s;top:calc(var(--u)*1.2);width:calc(var(--u)*1.4);height:calc(var(--u)*2)"></i>`).join('');
   })();
   connect();
-  setInterval(() => fetch('api/tv').then((r) => r.json()).then(render).catch(() => {}), 15000);
   addEventListener('resize', () => state && render(state));
 })();
