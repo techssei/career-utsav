@@ -86,7 +86,7 @@ test('a live screen polling during a rush misses nobody', async () => {
   assert.equal((await admin('get', `/changes?rev=${rev}`)).status, 204);
 });
 
-test('score reaches the phone, unlocks courses, and ranks by best score', async () => {
+test('score reaches the phone, unlocks courses, and ranks by the average of the games played', async () => {
   const p = await register({ name: 'Zoya Khan', email: 'zoya@example.com' });
   const rival = await register({ name: 'Rival One', email: 'rival@example.com' });
   const before = (await request(app).get(`/api/pass/${p.token}`)).body;
@@ -95,12 +95,20 @@ test('score reaches the phone, unlocks courses, and ranks by best score', async 
 
   assert.equal((await play(p, 40)).status, 201); // 80 points
   assert.equal((await play(rival, 45)).status, 201); // 90 points
-  assert.equal((await play(p, 10)).status, 201); // a worse second go must not hurt
+  const again = await play(p, 10);
+  assert.equal(again.status, 409, 'each game counts once');
+  assert.match(again.body.error, /already has a score/);
   const after = (await request(app).get(`/api/pass/${p.token}?rev=${before.rev}`)).body;
-  assert.equal(after.plays.length, 2);
+  assert.equal(after.plays.length, 1);
   assert.equal(after.rank, 2);
   assert.equal(after.courses.items.length, 5);
   assert.deepEqual(after.leaders[1], { id: p.id, rank: 2, name: 'Zoya K.', points: 80, you: true });
+
+  // A second game: the score is the plain average, so a 60 pulls Zoya down to 70.
+  const other = await repos.games.create({ name: 'Second', description: '', afterText: '', maxScore: 100, position: 2, active: true });
+  assert.equal((await play(p, 60, { gameId: other.id })).status, 201);
+  const mine = await repos.leaderboard.forPlayer(p.id);
+  assert.deepEqual([mine.points, mine.games], [70, 2]);
 
   const pub = JSON.stringify((await request(app).get('/api/leaderboard')).body);
   assert.ok(!pub.includes('Khan') && !pub.includes('@'), 'no private details on the public board');
@@ -144,17 +152,12 @@ test('a game\'s maximum is locked once it has scores; its text is not', async ()
   assert.equal((await admin('put', `/games/${game.id}`, { ...g, maxScore: 50 })).status, 200);
 });
 
-test('the code comes only after choosing a game; staff see the choice; a hidden game can\'t be picked', async () => {
+test('the player code comes with the pass, and the pass links to the games', async () => {
   const p = await register({ name: 'Picker', email: 'pick@example.com' });
-  assert.equal((await request(app).get(`/api/pass/${p.token}`)).body.code, null);
-  assert.ok(!(await request(app).get(`/p/${p.token}`)).text.includes(p.code), 'the page must not contain the code yet');
-  const pick = (gameId) => request(app).post(`/api/pass/${p.token}/game`).send({ gameId });
-  const picked = await pick(game.id);
-  assert.equal(picked.status, 200);
-  assert.equal(picked.body.code, p.code);
-  assert.equal((await repos.players.byToken(p.token)).selected_game_id, game.id);
-  const hidden = await repos.games.create({ name: 'Hidden', description: '', afterText: '', maxScore: 10, position: 9, active: false });
-  assert.equal((await pick(hidden.id)).status, 409);
+  assert.equal((await request(app).get(`/api/pass/${p.token}`)).body.code, p.code);
+  const page = (await request(app).get(`/p/${p.token}`)).text;
+  assert.ok(page.includes('href="/play/"'));
+  assert.equal((await query('SELECT consent FROM players WHERE id = $1', [p.id])).rows[0].consent, true);
 });
 
 test('staff area needs a login, and changes need the admin header', async () => {

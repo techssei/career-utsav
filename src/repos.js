@@ -60,8 +60,8 @@ const players = {
   changedSince: (rev) => rows(`SELECT p.id, p.code, p.name, p.phone, p.email, p.role,
       p.selected_game_id AS "selectedGameId", p.created_at AS "createdAt", p.removed_at IS NOT NULL AS removed,
       COALESCE((SELECT json_agg(json_build_object('id', y.id, 'gameId', y.game_id, 'score', y.score::float8,
-        'points', y.points::float8, 'at', y.created_at, 'by', a.name) ORDER BY y.id)
-        FROM plays y JOIN admins a ON a.id = y.recorded_by WHERE y.player_id = p.id AND y.voided_at IS NULL), '[]') AS plays
+        'points', y.points::float8, 'at', y.created_at, 'by', COALESCE(a.name, CASE y.mode WHEN 'phone' THEN 'Phone' ELSE 'Host console' END)) ORDER BY y.id)
+        FROM plays y LEFT JOIN admins a ON a.id = y.recorded_by WHERE y.player_id = p.id AND y.voided_at IS NULL), '[]') AS plays
     FROM players p WHERE p.rev > $1 ORDER BY p.id`, [rev])
 };
 
@@ -79,7 +79,7 @@ const plays = {
 
 const leaderboard = {
   top: (n) => rows('SELECT * FROM leaderboard ORDER BY rank LIMIT $1', [n]),
-  forPlayer: (id) => one('SELECT rank FROM leaderboard WHERE player_id = $1', [id]),
+  forPlayer: (id) => one('SELECT rank, points, games FROM leaderboard WHERE player_id = $1', [id]),
   size: async () => (await one('SELECT count(*)::int AS n FROM leaderboard')).n
 };
 
@@ -89,4 +89,37 @@ const exportRows = () => rows(`SELECT p.code, p.name, p.phone, p.email, p.role, 
   FROM players p LEFT JOIN leaderboard l ON l.player_id = p.id
   WHERE p.removed_at IS NULL ORDER BY l.rank NULLS LAST, p.id`);
 
-module.exports = { currentRev, admins, games, players, plays, leaderboard, exportRows };
+// Headings match google-sheet/Code.gs. Removed rows stay in, marked, so automations can skip them.
+// One column per game, named "Score: <short name>" from src/games/data/games.json.
+const GAME_COLUMNS = require('./games').CFG.games.map((g) => [g.id, `Score: ${g.short}`]);
+const sheet = {
+  async players() {
+    const list = await rows(`SELECT p.id, p.token AS "ID", p.code AS "Code", p.name AS "Name", p.phone AS "Phone", p.email AS "Email",
+        initcap(p.role) AS "Student or parent", p.stream AS "Stream", CASE WHEN p.consent THEN 'Yes' ELSE '' END AS "Consent",
+        p.source AS "Signed up at",
+        CASE WHEN p.removed_at IS NOT NULL THEN 'Removed' WHEN count(y.id) > 0 THEN 'Played' ELSE 'Not played yet' END AS "Status",
+        count(y.id)::int AS "Games played", l.points AS "Average", l.rank AS "Rank",
+        CASE WHEN p.gift_claimed THEN 'Yes' ELSE '' END AS "Gift collected",
+        p.created_at AS "Registered", max(y.created_at) AS "Last played",
+        COALESCE(json_object_agg(g.slug, y.score::float8) FILTER (WHERE g.slug IS NOT NULL), '{}') AS scores
+      FROM players p LEFT JOIN plays y ON y.player_id = p.id AND y.voided_at IS NULL
+      LEFT JOIN games g ON g.id = y.game_id
+      LEFT JOIN leaderboard l ON l.player_id = p.id
+      GROUP BY p.id, l.points, l.rank ORDER BY p.id`);
+    return list.map(({ id, scores, ...p }) => {
+      for (const [slug, col] of GAME_COLUMNS) p[col] = scores[slug] ?? null;
+      return p;
+    });
+  },
+  scores: () => rows(`SELECT y.request_id AS "ID", y.created_at AS "Time", p.code AS "Code", p.name AS "Name", g.name AS "Game",
+      CASE y.mode WHEN 'phone' THEN 'Phone' ELSE 'Table' END AS "Where", initcap(y.result) AS "Result", o.code AS "Opponent code",
+      y.seconds::float8 AS "Seconds", y.score::float8 AS "Score", g.max_score::float8 AS "Out of", y.points::float8 AS "Points",
+      COALESCE(a.name, CASE y.mode WHEN 'phone' THEN 'Phone' ELSE 'Host console' END) AS "Entered by",
+      CASE WHEN y.voided_at IS NULL AND p.removed_at IS NULL THEN 'Counted' ELSE 'Removed' END AS "Status"
+    FROM plays y JOIN players p ON p.id = y.player_id JOIN games g ON g.id = y.game_id
+    LEFT JOIN admins a ON a.id = y.recorded_by LEFT JOIN players o ON o.id = y.opponent_id
+    ORDER BY y.id`),
+  markRead: () => rows('UPDATE settings SET sheet_read_at = now()')
+};
+
+module.exports = { sheet, currentRev, admins, games, players, plays, leaderboard, exportRows };

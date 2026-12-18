@@ -65,6 +65,13 @@ function createApp() {
   app.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   app.use(express.json({ limit: '20kb' }));
   app.use('/admin', require('./routes/admin'));
+  // The game pages (from the stall-games app) set inline styles and draw with data: images.
+  app.use('/play', helmet.contentSecurityPolicy({
+    directives: {
+      defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'], fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+      imgSrc: ["'self'", 'data:', 'blob:'], connectSrc: ["'self'"], frameAncestors: ["'none'"], formAction: ["'self'"]
+    }
+  }), require('./routes/play'));
   app.use('/', require('./routes/public'));
 
   app.use((req, res) => fail(req, res, 404, 'This page does not exist. If you were looking for your play code, ask our team at the stall.'));

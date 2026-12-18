@@ -1,0 +1,35 @@
+{
+  "_README": "PRICES ARE APPROXIMATE PLACEHOLDERS. Before the event: check each local price on the brand's country website or a store listing, and update 'fx' (Rs per 1 unit of currency) to that week's rate. Rupee figures on the reveal screen are computed from these numbers. Run `npm test` afterwards: it checks every answer still wins by a clear margin.",
+  "lastChecked": null,
+  "fx": { "INR": 1, "USD": 92, "JPY": 0.6, "BRL": 16.5, "CHF": 115, "GBP": 122, "EUR": 105, "AUD": 60, "CNY": 12.7, "SAR": 24.5 },
+  "bonus": { "text": "Tie-breaker! What does a tall Starbucks latte cost in the USA, in rupees?", "product": "p03", "country": "USA", "emoji": "☕" },
+  "items": [
+    {"id":"p01","emoji":"📱","product":"The latest base iPhone","ask":"most","why":"Heavy import taxes make Brazil one of the costliest places in the world to buy an iPhone.",
+     "countries":[{"name":"India","flag":"🇮🇳","cur":"INR","price":82900},{"name":"USA","flag":"🇺🇸","cur":"USD","price":799},{"name":"Japan","flag":"🇯🇵","cur":"JPY","price":129800},{"name":"Brazil","flag":"🇧🇷","cur":"BRL","price":7499}]},
+    {"id":"p02","emoji":"🥤","product":"A can of Coca-Cola","ask":"cheapest","why":"Companies set prices to match what people in each country earn and spend.",
+     "countries":[{"name":"India","flag":"🇮🇳","cur":"INR","price":40},{"name":"USA","flag":"🇺🇸","cur":"USD","price":1.5},{"name":"Switzerland","flag":"🇨🇭","cur":"CHF","price":1.9},{"name":"Japan","flag":"🇯🇵","cur":"JPY","price":160}]},
+    {"id":"p03","emoji":"☕","product":"A tall Starbucks latte","ask":"most","why":"High wages and rents in Switzerland push up the price of everything, coffee included.",
+     "countries":[{"name":"India","flag":"🇮🇳","cur":"INR","price":300},{"name":"USA","flag":"🇺🇸","cur":"USD","price":4.95},{"name":"Switzerland","flag":"🇨🇭","cur":"CHF","price":6.2},{"name":"China","flag":"🇨🇳","cur":"CNY","price":30}]},
+    {"id":"p04","emoji":"🥔","product":"Lay's chips, the smallest pack","ask":"cheapest","why":"The ₹10 pack exists because millions of Indians want a small, cheap snack.",
+     "countries":[{"name":"India","flag":"🇮🇳","cur":"INR","price":10},{"name":"USA","flag":"🇺🇸","cur":"USD","price":1.5},{"name":"UK","flag":"🇬🇧","cur":"GBP","price":1.2},{"name":"Australia","flag":"🇦🇺","cur":"AUD","price":2.2}]},
+    {"id":"p05","emoji":"🎬","product":"Netflix top plan, per month","ask":"most","why":"Streaming apps charge each country what people there can afford.",
+     "countries":[{"name":"India","flag":"🇮🇳","cur":"INR","price":649},{"name":"USA","flag":"🇺🇸","cur":"USD","price":24.99},{"name":"Brazil","flag":"🇧🇷","cur":"BRL","price":59.9},{"name":"Japan","flag":"🇯🇵","cur":"JPY","price":1980}]},
+    {"id":"p06","emoji":"🎧","product":"Spotify Premium, per month","ask":"cheapest","why":"Spotify sets a much lower price where incomes are lower, so India gets one of the cheapest plans in the world.",
+     "countries":[{"name":"India","flag":"🇮🇳","cur":"INR","price":119},{"name":"USA","flag":"🇺🇸","cur":"USD","price":11.99},{"name":"UK","flag":"🇬🇧","cur":"GBP","price":11.99},{"name":"Japan","flag":"🇯🇵","cur":"JPY","price":1080}]},
+    {"id":"p07","emoji":"🚕","product":"An Uber ride of 5 km","ask":"most","why":"Driver pay and car costs are far higher in Switzerland, and the fare follows.",
+     "countries":[{"name":"India","flag":"🇮🇳","cur":"INR","price":140},{"name":"USA","flag":"🇺🇸","cur":"USD","price":15},{"name":"UK","flag":"🇬🇧","cur":"GBP","price":10},{"name":"Switzerland","flag":"🇨🇭","cur":"CHF","price":22}]},
+    {"id":"p08","emoji":"⛽","product":"1 litre of petrol","ask":"cheapest","why":"Countries that pump lots of oil, like Saudi Arabia, charge their own people much less for fuel.",
+     "countries":[{"name":"India","flag":"🇮🇳","cur":"INR","price":100},{"name":"USA","flag":"🇺🇸","cur":"USD","price":0.85},{"name":"UK","flag":"🇬🇧","cur":"GBP","price":1.35},{"name":"Saudi Arabia","flag":"🇸🇦","cur":"SAR","price":2.2}]},
+    {"id":"p09","emoji":"🍿","product":"A cinema ticket","ask":"cheapest","why":"Cinemas set ticket prices to match what people in that city are happy to pay.",
+     "countries":[{"name":"India","flag":"🇮🇳","cur":"INR","price":350},{"name":"USA","flag":"🇺🇸","cur":"USD","price":14},{"name":"Japan","flag":"🇯🇵","cur":"JPY","price":2000},{"name":"UK","flag":"🇬🇧","cur":"GBP","price":13}]},
+    {"id":"p10","emoji":"📶","product":"1 GB of mobile data","ask":"cheapest","why":"Fierce competition between Jio, Airtel and Vi has made India one of the cheapest places on Earth for data.",
+     "countries":[{"name":"India","flag":"🇮🇳","cur":"INR","price":9},{"name":"USA","flag":"🇺🇸","cur":"USD","price":5},{"name":"UK","flag":"🇬🇧","cur":"GBP","price":0.8},{"name":"Switzerland","flag":"🇨🇭","cur":"CHF","price":3.5}]},
+    {"id":"p11","emoji":"🎮","product":"A PlayStation 5 console","ask":"most","why":"Brazil adds heavy taxes on imported electronics, so gadgets cost far more there.",
+     "countries":[{"name":"India","flag":"🇮🇳","cur":"INR","price":54990},{"name":"USA","flag":"🇺🇸","cur":"USD","price":549},{"name":"Japan","flag":"🇯🇵","cur":"JPY","price":66980},{"name":"Brazil","flag":"🇧🇷","cur":"BRL","price":4500}]},
+    {"id":"p12","emoji":"📦","product":"Amazon Prime, per year","ask":"cheapest","why":"Amazon sells Prime at a price each country can afford. In India it is bundled cheaply to win millions of members.",
+     "countries":[{"name":"India","flag":"🇮🇳","cur":"INR","price":1499},{"name":"USA","flag":"🇺🇸","cur":"USD","price":139},{"name":"UK","flag":"🇬🇧","cur":"GBP","price":95},{"name":"Germany","flag":"🇩🇪","cur":"EUR","price":89.9}]}
+  ],
+  "funFacts": [
+    "Fun fact: you can't buy a Big Mac in India. McDonald's India doesn't sell beef, so it makes the Maharaja Mac instead."
+  ]
+}

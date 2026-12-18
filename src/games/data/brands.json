@@ -1,0 +1,122 @@
+[
+ {
+  "brand": "SBI",
+  "card1": "Just the keyhole cut-out at the bottom of the blue circle",
+  "card2": "Left half of the blue circle with the keyhole",
+  "spare": false
+ },
+ {
+  "brand": "Mastercard",
+  "card1": "Only the orange overlap where the two circles meet",
+  "card2": "The red circle and half the overlap",
+  "spare": false
+ },
+ {
+  "brand": "Starbucks",
+  "card1": "The siren's crown with the star, cropped tight",
+  "card2": "Top half of the green siren",
+  "spare": false
+ },
+ {
+  "brand": "Amul",
+  "card1": "The Amul girl's blue hair and the bow",
+  "card2": "The girl from the waist up, without the text",
+  "spare": false
+ },
+ {
+  "brand": "Flipkart",
+  "card1": "Corner of the yellow bag with the handle",
+  "card2": "The bag with half of the blue 'f'",
+  "spare": false
+ },
+ {
+  "brand": "LIC",
+  "card1": "The flame of the diya",
+  "card2": "The hands and diya, without the text",
+  "spare": false
+ },
+ {
+  "brand": "PhonePe",
+  "card1": "A purple circle edge with part of the white 'पे'",
+  "card2": "Half of the purple circle and the full 'पे'",
+  "spare": false
+ },
+ {
+  "brand": "Tata",
+  "card1": "The top curve of the blue 'T' oval",
+  "card2": "Left half of the oval and the 'T'",
+  "spare": false
+ },
+ {
+  "brand": "Nike",
+  "card1": "Just the pointed tip of the swoosh",
+  "card2": "Half the swoosh",
+  "spare": false
+ },
+ {
+  "brand": "McDonald's",
+  "card1": "One curve of the yellow arch on red",
+  "card2": "One full arch",
+  "spare": false
+ },
+ {
+  "brand": "HDFC Bank",
+  "card1": "One corner of the red-and-blue box",
+  "card2": "The box without the text",
+  "spare": true
+ },
+ {
+  "brand": "Paytm",
+  "card1": "A piece of the light-blue letter shape",
+  "card2": "Half of the wordmark",
+  "spare": true
+ },
+ {
+  "brand": "Google Pay",
+  "card1": "Part of the coloured 'G' on white",
+  "card2": "The G and part of the pay symbol",
+  "spare": true
+ },
+ {
+  "brand": "Swiggy",
+  "card1": "A corner of the orange shape",
+  "card2": "Half of the pin-like symbol",
+  "spare": true
+ },
+ {
+  "brand": "Zomato",
+  "card1": "A slice of the red background with part of a letter",
+  "card2": "Half of the wordmark on red",
+  "spare": true
+ },
+ {
+  "brand": "Apple",
+  "card1": "The leaf only",
+  "card2": "Half the apple with the bite",
+  "spare": true
+ },
+ {
+  "brand": "Visa",
+  "card1": "The tip of the blue-and-gold wordmark",
+  "card2": "Half of the wordmark",
+  "spare": true
+ },
+ {
+  "brand": "Coca-Cola",
+  "card1": "One curve of the red script letter",
+  "card2": "Half of the script",
+  "spare": true
+ },
+ {
+  "brand": "Reliance Jio",
+  "card1": "A slice of the red-and-white curve",
+  "card2": "Half the wordmark",
+  "spare": true
+ },
+ {
+  "brand": "Zerodha",
+  "card1": "A piece of the kite symbol",
+  "card2": "Half the kite",
+  "spare": true
+ }
+]

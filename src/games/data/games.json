@@ -1,0 +1,537 @@
+{
+  "event": {
+    "name": "Career Utsav",
+    "city": "Mumbai",
+    "phone": "+91 75950 53300",
+    "whatsapp": "917595053300",
+    "website": "https://www.ssei.co.in",
+    "gift": {
+      "title": "Your Secret Santa left a gift at our stall",
+      "text": "Play at least 1 game, then show this screen at the SSEI stall to collect it.",
+      "minGames": 1
+    }
+  },
+  "scoring": {
+    "perGameMax": 100,
+    "rule": "once-per-game",
+    "note": "Leaderboard total = the score in each game, added up. Each game can be played once per player. Max = 100 x number of games."
+  },
+  "games": [
+    {
+      "id": "brands",
+      "name": "Brands in Disguise",
+      "short": "Brands",
+      "tagline": "A logo is hiding under stickers. Peel them, spot the brand, and be quick!",
+      "how": "The logo peels open slowly. Tap a name as soon as you know it. Faster = more points (up to 10 each). 10 logos.",
+      "color": "#B82E3C",
+      "emoji": "🕵️",
+      "mascot": "spy",
+      "course": "CFA",
+      "revealLine": "Spotting a company from a tiny clue is what analysts do. Every logo you just named is a business someone studies, values and decides whether to invest in. That's the job of a CFA charterholder.",
+      "modes": [
+        "online",
+        "offline"
+      ],
+      "offlineDefault": false,
+      "rounds": 10,
+      "minutes": 2,
+      "scoreHelper": {
+        "type": "tally",
+        "rows": 10,
+        "options": [
+          10,
+          5,
+          0
+        ],
+        "labels": [
+          "Slice",
+          "Half",
+          "Miss"
+        ]
+      },
+      "ink": "#fff",
+      "story": [
+        {
+          "cap": "Famous brands are in disguise.",
+          "say": "Nobody will know it’s me!",
+          "m": "spy"
+        },
+        {
+          "cap": "Logos hide under stickers. They peel off!",
+          "art": [
+            {
+              "e": "🏷️",
+              "x": 50,
+              "y": 74,
+              "s": 46,
+              "a": "wobble"
+            },
+            {
+              "e": "❓",
+              "x": 80,
+              "y": 74,
+              "s": 34,
+              "a": "bounce"
+            }
+          ]
+        },
+        {
+          "cap": "Guess fast. Faster = more points.",
+          "say": "A bitten apple?",
+          "art": [
+            {
+              "e": "🍎",
+              "x": 24,
+              "y": 74,
+              "s": 46,
+              "a": "bounce"
+            }
+          ]
+        },
+        {
+          "cap": "Crack all 10. Be the next Bond. 🕶️",
+          "m": "spy",
+          "art": [
+            {
+              "e": "🏆",
+              "x": 78,
+              "y": 30,
+              "s": 46,
+              "a": "pulse"
+            }
+          ]
+        }
+      ],
+      "perQuestionSeconds": 14,
+      "revealMs": 3200
+    },
+    {
+      "id": "crisis",
+      "name": "The Crisis Room",
+      "short": "Crisis",
+      "tagline": "Earthquake, flood, a hacked account... You're in charge. Pick the smartest move!",
+      "how": "5 disasters. Tap the best move. 20 points for the smartest, some moves are half-right, some are a disaster.",
+      "color": "#5A4AB0",
+      "emoji": "🚨",
+      "mascot": "siren",
+      "course": "FRM",
+      "revealLine": "You just spotted risks and made calls under pressure. That's what a Financial Risk Manager does for banks and companies.",
+      "modes": [
+        "online"
+      ],
+      "offlineDefault": false,
+      "rounds": 5,
+      "perQuestionSeconds": 25,
+      "minutes": 3,
+      "ink": "#fff",
+      "story": [
+        {
+          "cap": "RING RING! An earthquake just hit.",
+          "say": "HELP!!",
+          "fx": "quake",
+          "art": [
+            {
+              "e": "🌋",
+              "x": 50,
+              "y": 58,
+              "s": 70,
+              "a": "wobble"
+            },
+            {
+              "e": "🏢",
+              "x": 20,
+              "y": 66,
+              "s": 46,
+              "a": "wobble"
+            }
+          ]
+        },
+        {
+          "cap": "Servers down. Customers angry.",
+          "fx": "alarm",
+          "art": [
+            {
+              "e": "📞",
+              "x": 34,
+              "y": 74,
+              "s": 46,
+              "a": "wobble"
+            },
+            {
+              "e": "📞",
+              "x": 68,
+              "y": 74,
+              "s": 40,
+              "a": "wobble"
+            }
+          ]
+        },
+        {
+          "cap": "Everyone looks at YOU.",
+          "say": "You’re in charge!",
+          "art": [
+            {
+              "e": "👀",
+              "x": 24,
+              "y": 74,
+              "s": 46,
+              "a": "pulse"
+            }
+          ]
+        },
+        {
+          "cap": "5 disasters. Pick the smartest move.",
+          "m": "siren",
+          "art": [
+            {
+              "e": "🏆",
+              "x": 78,
+              "y": 30,
+              "s": 44,
+              "a": "pulse"
+            }
+          ]
+        }
+      ],
+      "revealMs": 25000
+    },
+    {
+      "id": "prices",
+      "name": "Around the World in Price Tags",
+      "short": "Price Tags",
+      "tagline": "Guess what things cost around the world. Slide to your guess, the closest wins!",
+      "how": "5 products in different countries. Slide to guess the price in rupees. Closer guess = more points (up to 20).",
+      "color": "#1E7FBF",
+      "emoji": "🌍",
+      "mascot": "globe",
+      "course": "ACCA",
+      "revealLine": "Same product, different price, different rules in every country: currency, taxes, costs. ACCA trains you to do accounts for businesses that work across borders.",
+      "modes": [
+        "online"
+      ],
+      "offlineDefault": false,
+      "rounds": 5,
+      "perQuestionSeconds": 22,
+      "minutes": 2,
+      "ink": "#fff",
+      "story": [
+        {
+          "cap": "Same iPhone. A different price in every country.",
+          "say": "Wait, WHAT?",
+          "m": "globe"
+        },
+        {
+          "cap": "Mumbai → New York → Dubai",
+          "art": [
+            {
+              "e": "✈️",
+              "x": 30,
+              "y": 74,
+              "s": 46,
+              "a": "fly"
+            },
+            {
+              "e": "🗽",
+              "x": 78,
+              "y": 74,
+              "s": 44,
+              "a": "bounce"
+            }
+          ]
+        },
+        {
+          "cap": "Slide to guess. Closest wins!",
+          "art": [
+            {
+              "e": "🎚️",
+              "x": 50,
+              "y": 74,
+              "s": 46,
+              "a": "wobble"
+            }
+          ]
+        },
+        {
+          "cap": "5 rounds. Collect the coins!",
+          "m": "globe",
+          "art": [
+            {
+              "e": "🪙",
+              "x": 74,
+              "y": 16,
+              "s": 32,
+              "a": "drop"
+            },
+            {
+              "e": "🪙",
+              "x": 86,
+              "y": 8,
+              "s": 26,
+              "a": "drop2"
+            }
+          ]
+        }
+      ],
+      "revealMs": 20000
+    },
+    {
+      "id": "wild",
+      "name": "Too Good to Be True",
+      "short": "Too Good",
+      "tagline": "Swipe each claim: TRUE or CAP (a lie)? Scammers love 'too good to be true' lines.",
+      "how": "10 cards. Swipe RIGHT if it's TRUE, LEFT if it's CAP. 10 points each.",
+      "color": "#D2651C",
+      "emoji": "🤥",
+      "mascot": "nose",
+      "course": "Financial Modelling",
+      "revealLine": "Every money plan is built on claims and assumptions. The first skill of a financial modeller is to question them: is this really true, or is it too good to be true?",
+      "modes": [
+        "online",
+        "offline"
+      ],
+      "offlineDefault": false,
+      "rounds": 10,
+      "perQuestionSeconds": 10,
+      "minutes": 2,
+      "scoreHelper": {
+        "type": "tally",
+        "rows": 10,
+        "options": [
+          10,
+          0
+        ],
+        "labels": [
+          "Right",
+          "Wrong"
+        ]
+      },
+      "ink": "#fff",
+      "story": [
+        {
+          "cap": "Swipe RIGHT if it’s TRUE ✅",
+          "say": "Hmm, true!",
+          "art": [
+            {
+              "e": "✅",
+              "x": 26,
+              "y": 58,
+              "s": 58,
+              "a": "bounce"
+            }
+          ]
+        },
+        {
+          "cap": "Swipe LEFT if it’s CAP 🧢 (a lie)",
+          "art": [
+            {
+              "e": "🧢",
+              "x": 50,
+              "y": 74,
+              "s": 46,
+              "a": "wobble"
+            }
+          ]
+        },
+        {
+          "cap": "Scammers love “too good to be true”.",
+          "m": "nose"
+        },
+        {
+          "cap": "10 cards. Quick fingers!",
+          "art": [
+            {
+              "e": "👆",
+              "x": 72,
+              "y": 54,
+              "s": 60,
+              "a": "bounce"
+            }
+          ]
+        }
+      ],
+      "revealMs": 3400
+    },
+    {
+      "id": "emoji",
+      "name": "Read Between the Emojis",
+      "short": "Emojis",
+      "tagline": "3 emojis = 1 movie, brand or thing. Can you crack all 10?",
+      "how": "10 emoji puzzles. Tap the right answer. 10 points each.",
+      "color": "#1F6B4C",
+      "emoji": "🧩",
+      "mascot": "emoji",
+      "course": "Analyst Track",
+      "revealLine": "Every brand and film you love is a business with numbers behind it. Analysts study how these businesses earn money and pick the winners.",
+      "modes": [
+        "online",
+        "offline"
+      ],
+      "offlineDefault": false,
+      "rounds": 10,
+      "perQuestionSeconds": 12,
+      "minutes": 2,
+      "scoreHelper": {
+        "type": "tally",
+        "rows": 10,
+        "options": [
+          10,
+          0
+        ],
+        "labels": [
+          "Cracked",
+          "Missed"
+        ]
+      },
+      "ink": "#fff",
+      "story": [
+        {
+          "cap": "Emojis are secret codes.",
+          "art": [
+            {
+              "e": "🍕",
+              "x": 64,
+              "y": 54,
+              "s": 52,
+              "a": "bounce"
+            },
+            {
+              "e": "🛵",
+              "x": 84,
+              "y": 60,
+              "s": 52,
+              "a": "fly2"
+            }
+          ],
+          "m": "emoji"
+        },
+        {
+          "cap": "🍕🛵 = Food delivery",
+          "art": [
+            {
+              "e": "📱",
+              "x": 74,
+              "y": 74,
+              "s": 46,
+              "a": "pulse"
+            }
+          ]
+        },
+        {
+          "cap": "Movies, apps, snacks, anything!",
+          "say": "Pun-ishing!",
+          "art": [
+            {
+              "e": "🧩",
+              "x": 24,
+              "y": 74,
+              "s": 46,
+              "a": "spin"
+            }
+          ]
+        },
+        {
+          "cap": "10 puzzles. Go go go!",
+          "m": "emoji",
+          "art": [
+            {
+              "e": "⏱️",
+              "x": 78,
+              "y": 30,
+              "s": 44,
+              "a": "wobble"
+            }
+          ]
+        }
+      ],
+      "revealMs": 4200
+    },
+    {
+      "id": "rocket",
+      "name": "Rocket or Crash?",
+      "short": "Rocket",
+      "tagline": "Breaking news just hit a company. Will its share price rocket or crash? BUY or SELL!",
+      "how": "10 news flashes. Tap BUY if the price will go up, SELL if it will go down. 10 points each.",
+      "color": "#D4A02B",
+      "emoji": "🚀",
+      "mascot": "bull",
+      "course": "CFA",
+      "revealLine": "You just judged how news moves a share price. That's what a CFA charterholder does for a living: work out what a company is really worth.",
+      "modes": [
+        "online",
+        "offline"
+      ],
+      "offlineDefault": true,
+      "rounds": 10,
+      "perQuestionSeconds": 12,
+      "minutes": 2,
+      "scoreHelper": {
+        "type": "tally",
+        "rows": 10,
+        "options": [
+          10,
+          0
+        ],
+        "labels": [
+          "Right call",
+          "Wrong call"
+        ]
+      },
+      "ink": "#0e2a5e",
+      "story": [
+        {
+          "cap": "BREAKING NEWS!",
+          "say": "Whoa!",
+          "fx": "alarm",
+          "m": "bull",
+          "art": [
+            {
+              "e": "📰",
+              "x": 76,
+              "y": 40,
+              "s": 46,
+              "a": "pulse"
+            }
+          ]
+        },
+        {
+          "cap": "Good news? The share price blasts off.",
+          "art": [
+            {
+              "e": "🚀",
+              "x": 60,
+              "y": 74,
+              "s": 46,
+              "a": "rise"
+            }
+          ]
+        },
+        {
+          "cap": "Bad news? It plunges.",
+          "art": [
+            {
+              "e": "📉",
+              "x": 60,
+              "y": 74,
+              "s": 46,
+              "a": "drop3"
+            }
+          ]
+        },
+        {
+          "cap": "12 seconds. BUY or SELL. Risk hai toh ishq hai!",
+          "m": "bull",
+          "art": [
+            {
+              "e": "💥",
+              "x": 80,
+              "y": 26,
+              "s": 38,
+              "a": "pulse"
+            }
+          ]
+        }
+      ],
+      "revealMs": 4800
+    }
+  ]
+}

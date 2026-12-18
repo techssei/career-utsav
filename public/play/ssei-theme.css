@@ -1,0 +1,71 @@
+/* SSEI look for the games page, matching the landing page: Young Serif headings, Figtree text,
+   SSEI navy ink, cranberry wrapping paper, pine ribbon, gold. Flat cards with thin borders and
+   soft shadows instead of the stickers' thick outlines. Loaded after style.css and overrides it. */
+:root{
+  --ink:#0e2a5e; --mute:#46547a; --cream:#f7f4ee; --paper:#fff;
+  --wrap:#8c1c2f; --wrap-dark:#7c1728; --pine:#14503b; --pine-dark:#0d3a2a; --gold:#d4a02b; --gold-light:#f0cb66;
+  --red:#b82e3c; --green:#1f6b4c; --yellow:#d4a02b; --purple:#5a4ab0; --blue:#1e7fbf; --orange:#d2651c; --pink:#e7b9c1;
+  --bg:var(--cream); --dark:var(--ink); --good:#1f6b4c; --bad:#b42318; --line:#d9dfe8;
+  --display:'Young Serif',Georgia,serif;
+  --font:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --pix:var(--font);
+  --sh:0 1px 2px rgb(14 42 94 / .06),0 4px 14px rgb(14 42 94 / .08);
+}
+html,body{font-weight:500}
+body{background-image:none}
+
+/* Type: serif headings in sentence case, no shouty capitals. */
+.title,.gcard h3,.sheethead h2,.comic-head h1,h1,h2{font-family:var(--display);font-weight:400;text-transform:none;letter-spacing:0}
+.title{line-height:1.1}
+.title.hl{background:var(--wrap);border:0;border-radius:8px;box-shadow:none;transform:none}
+.pix{text-transform:none;letter-spacing:0;font-weight:700}
+
+/* Thin borders and soft shadows everywhere the stickers had thick navy outlines. */
+.chip,.card,.form,.field input,.prefix span,.chips button,.codeinput,.score,.vs,.timer,.qhero,.opt,.tag,.lvl,.bbtn,.company,
+.chart,.why,.reveal,.lb-row,.panel,.logobox,.tile,.scard,.slider,.ask,.sheethead,.gcard .meta,.badge{border-width:1px;border-color:var(--line)}
+.chip{box-shadow:none;font-weight:600}
+button.chip:active{transform:none}
+.card,.form,.qhero,.reveal,.panel{box-shadow:var(--sh)}
+.opt{box-shadow:0 1px 2px rgb(14 42 94 / .08)}
+
+/* Buttons like the landing page: pine green, square-ish corners. */
+.btn{background:var(--pine);color:#fff;border:0;border-radius:8px;box-shadow:none;font-weight:700;font-size:17px}
+.btn:active{transform:none;background:var(--pine-dark);box-shadow:none}
+.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.green{background:var(--pine)}
+.btn.red{background:var(--wrap)}
+.mscreen[data-g=rocket] .btn:not(.alt):not(.green){background:var(--pine);color:#fff}
+.link{text-decoration-color:var(--gold);text-decoration-thickness:2px}
+
+/* Header: the player code is a gift tag on cranberry wrapping paper, as on the landing page. */
+.codecard{background:repeating-linear-gradient(135deg,var(--wrap) 0 18px,var(--wrap-dark) 18px 36px);border:0;border-radius:10px;box-shadow:var(--sh)}
+.codecard:after{display:none}
+.codecard .lbl{text-transform:none;letter-spacing:0;font-weight:600;color:#fbe9e4}
+.codecard .code{font-family:var(--display);font-weight:400;text-shadow:none;color:#fff}
+.ring{background:conic-gradient(var(--gold) calc(var(--p)*1%),#e9e4da 0);border:0;box-shadow:none}
+.ring i{background:#fff;border:0;color:var(--ink)}
+.sect{background:none;color:var(--ink);font-family:var(--display);font-weight:400;font-size:24px;letter-spacing:0;text-transform:none;padding:0;border-radius:0;transform:none}
+
+/* Game cards keep their colour; flat, straight and calm. */
+.gcard,.gcard:nth-child(even){rotate:0deg;border:0;border-radius:12px;box-shadow:var(--sh)}
+.gcard:active{transform:scale(.98);box-shadow:var(--sh)}
+.gcard:before{background:#ffffff1a}
+.gcard h3{font-size:18px;line-height:1.12}
+.gcard .meta,.badge{font-weight:600;letter-spacing:0}
+.badge.tbl{background:var(--ink);border-color:var(--ink)}
+.gcard.done{filter:none}
+.gcard.done .badge{background:var(--pine);border-color:var(--pine)}
+
+/* The Secret Santa gift banner in the landing page's wrapping paper. */
+.santa{background:repeating-linear-gradient(135deg,var(--wrap) 0 18px,var(--wrap-dark) 18px 36px);border:0;border-radius:10px;box-shadow:var(--sh)}
+.santa b{font-family:var(--display);font-weight:400;text-shadow:none}
+.santa .gift{filter:none}
+
+/* Sheets and the game screens. */
+.sheet{background:#fff;border:0;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgb(14 42 94 / .18)}
+.garland i{border-width:1.5px}
+.panel{border-radius:10px}
+.panel .cap{border:0;box-shadow:none;background:#fff;font-weight:700}
+.panel .say{border-width:1px;border-color:var(--line)}
+.lb-row{box-shadow:none}
+.bbtn{box-shadow:var(--sh)}
+.dots i{border-width:1.5px}

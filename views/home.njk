@@ -12,7 +12,7 @@
       {{ parts.santa() }}
       <div class="tag drop"><div class="tag-body">
         <h2 class="tag-title">{{ content.form.title }}</h2>
-        {% if saved %}<p class="resume">{{ saved.name }}, you're already signed up. <a href="/p/{{ saved.token }}"><strong>Go to your presents</strong></a></p>{% endif %}
+        {% if saved %}<p class="resume">{{ saved.name }}, you're already signed up. <a href="/play/"><strong>Go to your games</strong></a></p>{% endif %}
         <form id="tag-form" novalidate>
           <div class="field">
             <label for="name">Your name</label>

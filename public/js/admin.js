@@ -12,11 +12,16 @@ const arrived = new Map(); // player id -> when they appeared, for the highlight
 const gameById = (id) => games.find((g) => g.id === id);
 const time = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 
-/** Same order as the leaderboard view: best score, then whoever got it first. */
+/** Same order as the leaderboard view: average of the games played, then more games, then
+ *  whoever got there first. */
 function ranking() {
   return [...players.values()].filter((p) => p.plays.length)
-    .map((p) => ({ p, best: p.plays.reduce((a, b) => (b.points > a.points ? b : a)) }))
-    .sort((a, b) => b.best.points - a.best.points || a.best.at.localeCompare(b.best.at) || a.p.id - b.p.id);
+    .map((p) => {
+      const avg = Math.round((p.plays.reduce((a, b) => a + b.points, 0) / p.plays.length) * 10) / 10;
+      const last = p.plays.reduce((a, b) => (b.at > a ? b.at : a), '');
+      return { p, best: { points: avg, at: last } };
+    })
+    .sort((a, b) => b.best.points - a.best.points || b.p.plays.length - a.p.plays.length || a.best.at.localeCompare(b.best.at) || a.p.id - b.p.id);
 }
 
 function note(message, bad = false) {
@@ -64,14 +69,13 @@ function renderList() {
   $('#count').textContent = `${players.size} registered, ${ranked.length} played`;
   $('#rows').replaceChildren(...list.slice(0, SHOWN).map((p) => {
     const r = rankOf.get(p.id);
-    const picked = gameById(p.selectedGameId);
     const fresh = Date.now() - (arrived.get(p.id) || 0) < 4000;
     return h('tr', { class: [p.id === openId && 'open', fresh && 'fresh'].filter(Boolean).join(' '), onclick: () => open(p.id) },
       h('td', {}, h('button', { class: 'open-player', type: 'button', 'aria-label': `Open ${p.name}, code ${p.code}` }, p.code)),
       h('td', {}, h('span', { class: 'name' }, p.name), h('small', {}, `${p.role === 'parent' ? 'Parent' : 'Student'}, joined ${time(p.createdAt)}`)),
       h('td', { class: 'hide-small' }, p.phone, h('small', {}, p.email)),
-      h('td', { class: 'hide-small' }, picked ? picked.name : ''),
-      h('td', { class: 'num' }, r ? String(r.points) : h('span', { class: 'waiting' }, picked ? 'Waiting' : 'Choosing')),
+      h('td', { class: 'hide-small num' }, String(p.plays.length)),
+      h('td', { class: 'num' }, r ? String(r.points) : h('span', { class: 'waiting' }, 'Not played')),
       h('td', { class: 'num' }, r ? ordinal(r.rank) : ''));
   }));
   const empty = $('#empty');
@@ -108,7 +112,7 @@ function renderPlayer() {
   $('#p-code').textContent = p.code;
   $('#p-info').textContent = `${p.role === 'parent' ? 'Parent' : 'Student'}, ${p.phone}`;
   const picked = gameById(p.selectedGameId);
-  $('#p-picked').textContent = picked ? `Picked on their phone: ${picked.name}` : 'Hasn\'t picked a game on their phone.';
+  $('#p-picked').textContent = p.plays.length ? `Played: ${p.plays.map((y) => gameById(y.gameId)?.name).filter(Boolean).join(', ')}` : 'Hasn\'t played a game yet.';
   // Follows the phone, even if they pick after this opens. Empty when they haven't picked, so a
   // score is never saved against the previous player's game.
   if (!gameTouched) {

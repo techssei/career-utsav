@@ -1,0 +1,23 @@
+# Netlify: static files from public/, everything else through one function (netlify/functions/app.js).
+[build]
+  command = "echo 'nothing to build'"
+  publish = "public"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "zisi"
+  included_files = ["views/**", "src/**", "public/**"]
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# The pages ask for /static/...; the files sit at the root of public/.
+[[redirects]]
+  from = "/static/*"
+  to = "/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/.netlify/functions/app/:splat"
+  status = 200

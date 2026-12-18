@@ -50,3 +50,48 @@
   <rect x="80" y="35" width="30" height="34" rx="8" fill="#1b6349"/>
 </svg>
 {% endmacro %}
+
+{# The ride (public/js/ride.js): both face right. The script joins them with reins. #}
+{% macro reindeer() %}
+<svg class="deer" viewBox="0 -30 150 160">
+  <g class="leg leg--back far"><path d="M48 74 42 96 50 116" /></g>
+  <g class="leg leg--front far"><path d="M88 74 100 94 96 114"/></g>
+  <path d="M34 54C26 44 18 46 17 52 16 60 24 66 34 66Z" fill="#f6e7d3"/>
+  <g class="leg leg--back"><path d="M40 74 32 96 40 117"/></g>
+  <g class="leg leg--front"><path d="M96 74 108 95 103 115"/></g>
+  <path d="M27 64C27 47 46 45 68 47 86 48 92 34 102 20L124 32C120 56 112 80 92 85 70 91 46 89 35 83 28 79 27 72 27 64Z" fill="#a5683f"/>
+  <path d="M38 83C56 91 76 90 92 85 99 83 104 78 108 72 92 78 60 80 38 83Z" fill="#dcae80"/>
+  <path d="M112 12C106 0 111-12 104-24M108-3 95-9M109-12 119-20M118 11C117 0 125-8 123-20M119-2 132-8" fill="none" stroke="#efd3a8" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M106 17 91 9 97 25Z" fill="#8a5231"/>
+  <path d="M102 20C104 8 118 6 128 14 136 20 147 22 147 31 146 41 132 41 122 38 110 36 100 32 102 20Z" fill="#a5683f"/>
+  <circle cx="123" cy="20" r="3.2" fill="#0e2a5e"/>
+  <circle class="nose" cx="145" cy="28" r="5.5" fill="#5b3420"/>
+  <path d="M91 43 115 59" stroke="#2f9b72" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="112" cy="66" r="5.5" fill="#f0cb66"/>
+</svg>
+{% endmacro %}
+
+{% macro sleigh() %}
+<svg class="sleigh" viewBox="0 0 260 200">
+  <path d="M72 158V184M172 158V184" stroke="#d4a02b" stroke-width="7"/>
+  <path d="M16 184H208C240 184 252 160 238 146 230 140 222 148 228 154" fill="none" stroke="#f0cb66" stroke-width="8" stroke-linecap="round"/>
+  <path d="M36 122C14 86 32 54 60 46L52 30C64 36 78 26 90 32L80 47C112 58 122 90 110 122Z" fill="#d8b27c"/>
+  <path d="M58 47H82" stroke="#8c1c2f" stroke-width="7" stroke-linecap="round"/>
+  <path d="M100 122C96 86 114 66 138 66S174 88 172 122Z" fill="#d93645"/>
+  <path d="M140 66C142 84 142 104 140 122" stroke="#fff" stroke-width="9"/>
+  <circle cx="145" cy="46" r="21" fill="#f3c3a0"/>
+  <path d="M123 44C118 72 134 88 150 84 166 80 171 64 167 52 160 59 152 59 148 55 140 61 130 58 123 44Z" fill="#fff"/>
+  <circle cx="148" cy="44" r="3" fill="#0e2a5e"/><circle cx="160" cy="44" r="3" fill="#0e2a5e"/>
+  <ellipse cx="156" cy="51" rx="5.5" ry="4.5" fill="#e58e74"/>
+  <path class="hat-tail" d="M144 8C120-2 96 4 84 22 100 16 114 20 126 34Z" fill="#b32534"/>
+  <path d="M122 36C124 14 140 5 152 9 163 14 168 24 168 36Z" fill="#d93645"/>
+  <circle cx="83" cy="24" r="9" fill="#fff"/>
+  <rect x="117" y="29" width="55" height="12" rx="6" fill="#fff"/>
+  <path d="M14 84C10 132 32 164 74 164H176C214 164 236 138 236 100 224 116 206 120 190 114 176 108 168 112 160 116H72C50 116 42 102 40 84 38 70 16 70 14 84Z" fill="#1d6b50"/>
+  <path d="M14 84C16 70 38 70 40 84 42 102 50 116 72 116H160C168 112 176 108 190 114 206 120 224 116 236 100" fill="none" stroke="#f0cb66" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M60 140C76 128 92 152 108 140S140 152 156 140 182 146 194 138" fill="none" stroke="#f0cb66" stroke-width="4" stroke-linecap="round"/>
+  <path d="M142 84C154 96 166 98 182 94" fill="none" stroke="#d93645" stroke-width="18" stroke-linecap="round"/>
+  <path d="M184 84V104" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="196" cy="93" r="10" fill="#2f9b72"/>
+</svg>
+{% endmacro %}

@@ -1,0 +1,20 @@
+[
+ {"id":"apple","name":"Apple","fact":"Apple began in a garage in 1976."},
+ {"id":"mcdonalds","name":"McDonald's","fact":"Those golden arches are seen in 100+ countries."},
+ {"id":"nike","name":"Nike","fact":"The swoosh was designed for just $35 in 1971."},
+ {"id":"youtube","name":"YouTube","fact":"The first video was 19 seconds, filmed at a zoo."},
+ {"id":"instagram","name":"Instagram","fact":"Started as a check-in app called Burbn."},
+ {"id":"spotify","name":"Spotify","fact":"Born in Sweden in 2006."},
+ {"id":"netflix","name":"Netflix","fact":"It started by mailing DVDs."},
+ {"id":"whatsapp","name":"WhatsApp","fact":"India is its biggest market."},
+ {"id":"amazon","name":"Amazon","fact":"It started by selling books online."},
+ {"id":"google","name":"Google","fact":"Named after 'googol', a 1 with 100 zeros."},
+ {"id":"mastercard","name":"Mastercard","fact":"Two circles, one big payments network."},
+ {"id":"sbi","name":"SBI","fact":"India's biggest bank. The logo is a keyhole."},
+ {"id":"bitcoin","name":"Bitcoin","fact":"The first big digital coin, from 2009."},
+ {"id":"pepsi","name":"Pepsi","fact":"Invented in 1893 as 'Brad's Drink'."},
+ {"id":"adidas","name":"Adidas","fact":"Three stripes since the 1950s."},
+ {"id":"microsoft","name":"Microsoft","fact":"Four coloured squares, four products once."},
+ {"id":"snapchat","name":"Snapchat","fact":"The ghost mascot is called Ghostface Chillah."},
+ {"id":"chrome","name":"Chrome","fact":"The world's most-used web browser."}
+]

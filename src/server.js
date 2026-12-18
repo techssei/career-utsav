@@ -7,6 +7,7 @@ const { migrate } = require('./db/migrate');
 
 async function main() {
   await migrate({ quiet: true });
+  await require('./games').seed();
   const server = createApp().listen(config.PORT, () => log.info({ port: config.PORT }, 'listening'));
   const shutdown = () => {
     server.close(async () => { await pool.end(); process.exit(0); });

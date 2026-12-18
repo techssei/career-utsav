@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFF3D6">
+<title>Host Console | Career Utsav</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  #app{max-width:980px}
+  .tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 10px;position:sticky;top:0;background:linear-gradient(var(--bg) 70%,transparent);z-index:5}
+  .tab{padding:11px 16px;border-radius:14px;background:#fff;border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-weight:800;white-space:nowrap}
+  .tab.on{background:var(--yellow);color:var(--dark);transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+  .tab .n{background:var(--bad);color:#fff;border-radius:99px;padding:1px 7px;font-size:12px;margin-left:6px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.two{grid-template-columns:1fr}}
+  .pcard{padding:12px;border-radius:18px;background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+  .pcard.ok{background:#B8F0CF}
+  .pcard input.code{width:100%;font-weight:800;font-size:36px;letter-spacing:.25em;text-align:center;padding:10px;border-radius:14px;border:3px solid var(--ink);background:var(--cream);text-transform:uppercase}
+  .who{margin-top:8px;font-weight:800;min-height:24px}
+  .tally{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+  .cell{padding:10px 0;border-radius:12px;background:#fff;font-weight:800;font-size:16px;border:2.5px solid var(--ink)}
+  .cell small{display:block;font-size:9px;opacity:.6;font-weight:400}
+  .cell.v1{background:var(--good);color:#fff}.cell.v2{background:var(--yellow);color:var(--dark)}.cell.v3{background:var(--bad);color:#fff}
+  .total{font-size:48px;font-weight:800;color:var(--ink);text-shadow:3px 3px 0 var(--yellow);text-align:center;margin:8px 0 2px}
+  .gchips{display:flex;gap:8px;flex-wrap:wrap}
+  .gchip{padding:10px 14px;border-radius:14px;border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-weight:800;background:#fff}
+  .gchip.on{background:var(--c);color:var(--k,#fff);transform:translateY(2px);box-shadow:none}
+  .li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;background:#fff;border:3px solid var(--ink);margin-bottom:8px;flex-wrap:wrap}
+  .li .nm{font-weight:800;flex:1;min-width:140px}
+  .li .cd{color:var(--red);font-weight:800;font-size:22px;letter-spacing:.1em}
+  .banner{padding:12px 14px;border-radius:16px;background:#B8F0CF;border:3px solid var(--ink);margin:12px 0;font-weight:700}
+  .qitem{padding:12px;border-radius:16px;background:#fff;border:3px solid var(--ink);margin-bottom:10px}
+  .qitem .opt2{padding:6px 10px;border-radius:10px;margin-top:6px;background:var(--cream);font-weight:600}
+  .qitem .opt2.best{background:#B8F0CF;border:2px solid var(--ink)}
+  .sw{display:flex;align-items:center;gap:10px;padding:10px 0}
+  .sw input[type=checkbox]{width:26px;height:26px;accent-color:var(--green)}
+  .in{width:100%;padding:12px;border-radius:14px;border:3px solid var(--ink);background:#fff;font-size:16px;font-weight:600}
+  .stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .stat3 .card{text-align:center}.stat3 b{display:block;font-size:30px;font-weight:800;color:var(--red)}
+  h3{margin:18px 0 8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="host.js"></script>
+</body>
+</html>

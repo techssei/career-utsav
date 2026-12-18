@@ -99,19 +99,6 @@ export function confetti(el, count = 90) {
   });
 }
 
-/** Digits spin and stop one by one, left to right. Always ends on the real code. */
-export function rollCode(el, code) {
-  if (calm) { el.textContent = code; return; }
-  const start = performance.now();
-  requestAnimationFrame(function frame(t) {
-    const age = t - start;
-    const stopped = Math.floor((age - 250) / 200);
-    el.textContent = [...code].map((d, i) => (i < stopped ? d : Math.floor(Math.random() * 10))).join('');
-    if (stopped < code.length) setTimeout(() => requestAnimationFrame(frame), 45);
-    else el.textContent = code;
-  });
-}
-
 /** Counts up to `to`, writing each step with `format`. */
 export function countUp(el, to, format) {
   if (calm) { el.textContent = format(to); return; }

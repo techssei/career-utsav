@@ -177,6 +177,30 @@ a { color: var(--pine); }
 .box.box.open { animation: pop .5s ease-out; }
 @keyframes shake { 15%, 45%, 75% { transform: rotate(-2.5deg) translateX(-4px); } 30%, 60%, 90% { transform: rotate(2.5deg) translateX(4px); } }
 @keyframes pop { 35% { transform: scale(1.05, .94); } 65% { transform: scale(.98, 1.03); } }
+
+/* ---- Santa's ride (ride.js) ---- */
+.ride { position: fixed; inset: 0; z-index: 30; overflow: hidden; cursor: pointer; touch-action: none; }
+.ride > canvas, .ride > svg, .digit { position: absolute; top: 0; left: 0; }
+.ride > canvas { width: 100%; height: 100%; }
+.ride > svg { overflow: visible; will-change: transform; }
+.sky { position: absolute; inset: 0; opacity: 0; background: linear-gradient(#081a3d, #17407f 78%, #3b6aa8); }
+.sky::before, .sky::after { content: ''; position: absolute; bottom: -22vmax; width: 90vmax; height: 34vmax; border-radius: 50%; background: #dbe8f5; }
+.sky::before { left: -30vmax; }
+.sky::after { right: -32vmax; bottom: -24vmax; background: #fff; }
+.digit { font: 400 clamp(4.6rem, 25vw, 7.5rem)/1 var(--display); font-variant-numeric: lining-nums tabular-nums; color: #ffe9ad; opacity: 0; will-change: transform; }
+.skip { position: absolute; z-index: 1; inset: auto 0 1.2rem; text-align: center; color: var(--ink); font-weight: 600; }
+.landing > svg { display: none; }
+.leg { fill: none; stroke: #8a5231; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; animation: gallop .24s ease-in-out infinite alternate; }
+.leg.far { stroke: #6b3d24; animation-delay: -.1s; }
+.leg--back { transform-origin: 43px 74px; }
+.leg--front { transform-origin: 93px 74px; animation-direction: alternate-reverse; }
+@keyframes gallop { from { transform: rotate(38deg); } to { transform: rotate(-34deg); } }
+.leader .nose { fill: #ff4d4d; r: 7.5px; }
+
+.boxes--one { grid-template-columns: minmax(0, 340px) !important; justify-content: center; }
+.boxes--one .box { min-height: 12rem; text-align: center; padding-top: 3.4rem; }
+.boxes--one .box strong { font-size: 1.7rem; }
+.pass .play { margin-top: 1.4rem; font-size: 1.15rem; }
 .after { margin-top: 1rem; padding-left: 1rem; border-left: 4px solid var(--gold); max-width: 62ch; }
 .courses { margin-top: 1.2rem; border-top: 1.5px solid var(--line); }
 .courses a { display: grid; gap: .1rem 1.5rem; padding: .95rem 0; border-bottom: 1.5px solid var(--line); text-decoration: none; color: var(--ink-2); }

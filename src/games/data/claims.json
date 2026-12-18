@@ -1,0 +1,184 @@
+[
+ {
+  "id": "w01",
+  "emoji": "🌳",
+  "text": "A mango tree can live for over 100 years.",
+  "true": true,
+  "why": "Some old mango trees are 100+ years old."
+ },
+ {
+  "id": "w02",
+  "emoji": "💸",
+  "text": "Double your money in 7 days. Guaranteed!",
+  "true": false,
+  "why": "Nobody can guarantee that. It's a scam line."
+ },
+ {
+  "id": "w03",
+  "emoji": "📱",
+  "text": "Free iPhone just for sharing a link with 10 friends.",
+  "true": false,
+  "why": "Free-gift links steal your details."
+ },
+ {
+  "id": "w04",
+  "emoji": "🏦",
+  "text": "Your bank will never ask for your OTP.",
+  "true": true,
+  "why": "Never share an OTP with anyone. Ever."
+ },
+ {
+  "id": "w05",
+  "emoji": "🐙",
+  "text": "An octopus has three hearts.",
+  "true": true,
+  "why": "Two for the gills, one for the body."
+ },
+ {
+  "id": "w06",
+  "emoji": "📞",
+  "text": "'Bank manager' calls and asks for your ATM PIN. Safe to share.",
+  "true": false,
+  "why": "Banks never ask for your PIN."
+ },
+ {
+  "id": "w07",
+  "emoji": "🍯",
+  "text": "Honey can stay good for thousands of years.",
+  "true": true,
+  "why": "Sealed honey barely spoils."
+ },
+ {
+  "id": "w08",
+  "emoji": "🏏",
+  "text": "Sachin Tendulkar scored 100 international centuries.",
+  "true": true,
+  "why": "51 in Tests and 49 in ODIs."
+ },
+ {
+  "id": "w09",
+  "emoji": "🏏",
+  "text": "India won the Cricket World Cup at home in 2011.",
+  "true": true,
+  "why": "Dhoni finished it with a six."
+ },
+ {
+  "id": "w10",
+  "emoji": "🌙",
+  "text": "Chandrayaan-3 landed near the Moon's south pole in 2023.",
+  "true": true,
+  "why": "India was the first to land there."
+ },
+ {
+  "id": "w11",
+  "emoji": "🦇",
+  "text": "Bats are blind.",
+  "true": false,
+  "why": "Bats can see. Many also use echoes."
+ },
+ {
+  "id": "w12",
+  "emoji": "🐠",
+  "text": "Goldfish forget everything in 3 seconds.",
+  "true": false,
+  "why": "They can remember for months."
+ },
+ {
+  "id": "w13",
+  "emoji": "⚡",
+  "text": "Lightning never strikes the same place twice.",
+  "true": false,
+  "why": "It often does. Tall buildings get hit a lot."
+ },
+ {
+  "id": "w14",
+  "emoji": "🧱",
+  "text": "You can see the Great Wall of China from the Moon with bare eyes.",
+  "true": false,
+  "why": "Astronauts say you can't."
+ },
+ {
+  "id": "w15",
+  "emoji": "🎟️",
+  "text": "'You won ₹25 lakh in a lottery you never entered! Pay a small fee.'",
+  "true": false,
+  "why": "Real prizes never ask you to pay first."
+ },
+ {
+  "id": "w16",
+  "emoji": "💳",
+  "text": "A credit card is free money.",
+  "true": false,
+  "why": "You must pay it back, with interest."
+ },
+ {
+  "id": "w17",
+  "emoji": "📈",
+  "text": "This stock only goes up. Zero risk!",
+  "true": false,
+  "why": "Every investment has some risk."
+ },
+ {
+  "id": "w18",
+  "emoji": "🍅",
+  "text": "A tomato is botanically a fruit.",
+  "true": true,
+  "why": "It grows from a flower and holds seeds."
+ },
+ {
+  "id": "w19",
+  "emoji": "📦",
+  "text": "Amazon started out by selling books.",
+  "true": true,
+  "why": "Online books first, everything later."
+ },
+ {
+  "id": "w20",
+  "emoji": "📸",
+  "text": "Mark Zuckerberg started Instagram.",
+  "true": false,
+  "why": "Kevin Systrom and Mike Krieger did. Facebook bought it."
+ },
+ {
+  "id": "w21",
+  "emoji": "🎬",
+  "text": "Netflix started by mailing DVDs to your home.",
+  "true": true,
+  "why": "Streaming came years later."
+ },
+ {
+  "id": "w22",
+  "emoji": "🏠",
+  "text": "Google began in a friend's garage.",
+  "true": true,
+  "why": "Garage in Menlo Park, 1998."
+ },
+ {
+  "id": "w23",
+  "emoji": "🪙",
+  "text": "After 5 heads in a row, tails is more likely next.",
+  "true": false,
+  "why": "Every toss is still 50-50."
+ },
+ {
+  "id": "w24",
+  "emoji": "💰",
+  "text": "Saving ₹500 a month from age 18 can grow into a big pile.",
+  "true": true,
+  "why": "Time does the heavy lifting. Compounding!"
+ },
+ {
+  "id": "w25",
+  "emoji": "🧑‍💻",
+  "text": "'Work from home: earn ₹5,000 a day. No skills needed.'",
+  "true": false,
+  "why": "Too good to be true. Classic job scam."
+ },
+ {
+  "id": "w26",
+  "emoji": "🍫",
+  "text": "Eating one magic fruit guarantees 95% in boards.",
+  "true": false,
+  "why": "No shortcut beats practice."
+ }
+]

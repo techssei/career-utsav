@@ -72,7 +72,12 @@ router.get('/api/changes', wrap(async (req, res) => {
 router.post('/api/plays', wrap(async (req, res) => {
   const { data, errors } = v.check(v.play, req.body);
   if (errors) return res.status(422).json({ error: Object.values(errors)[0] });
-  if (await repos.plays.record({ ...data, adminId: req.admin.id })) return res.status(201).json({ ok: true });
+  try {
+    if (await repos.plays.record({ ...data, adminId: req.admin.id })) return res.status(201).json({ ok: true });
+  } catch (e) {
+    if (e.code !== '23505') throw e;
+    return res.status(409).json({ error: 'This player already has a score for this game, and each game counts once. Remove the old score first.' });
+  }
   // Not inserted: either a retry of a save that did go through, or the score was refused.
   const before = await repos.plays.byRequest(data.requestId);
   if (!before) return res.status(409).json({ error: 'Not saved. The score is above this game\'s maximum, or the player was removed.' });
@@ -106,7 +111,7 @@ function csvCell(x) {
   return `"${s.replace(/"/g, '""')}"`;
 }
 router.get('/export.csv', wrap(async (_req, res) => {
-  const head = ['Rank', 'Best points', 'Code', 'Name', 'Phone', 'Email', 'Student or parent', 'Games played', 'Registered'];
+  const head = ['Rank', 'Average', 'Code', 'Name', 'Phone', 'Email', 'Student or parent', 'Games played', 'Registered'];
   const lines = (await repos.exportRows()).map((r) => [r.rank, r.points, r.code, r.name, r.phone, r.email, r.role, r.games, r.created_at]);
   res.attachment(`career-utsav-${new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })}.csv`);
   res.type('text/csv').send(`﻿${[head, ...lines].map((l) => l.map(csvCell).join(',')).join('\r\n')}`);

@@ -1,0 +1,362 @@
+[
+ {
+  "id": "c01",
+  "emoji": "🏫",
+  "title": "Earthquake!",
+  "text": "The floor starts shaking in class.",
+  "fx": "quake",
+  "options": [
+   {
+    "t": "Duck under the desk",
+    "ic": "🪑",
+    "pts": 20
+   },
+   {
+    "t": "Run for the lift",
+    "ic": "🛗",
+    "pts": 0
+   },
+   {
+    "t": "Film it for a reel",
+    "ic": "📱",
+    "pts": 4
+   },
+   {
+    "t": "Ignore it",
+    "ic": "🙈",
+    "pts": 0
+   }
+  ],
+  "why": "Drop, cover, hold. Lifts are a trap."
+ },
+ {
+  "id": "c02",
+  "emoji": "🌊",
+  "title": "Flood alert",
+  "text": "Water is rising in your street.",
+  "fx": "flood",
+  "options": [
+   {
+    "t": "Pack documents, go up",
+    "ic": "🎒",
+    "pts": 20
+   },
+   {
+    "t": "Drive through it",
+    "ic": "🚗",
+    "pts": 0
+   },
+   {
+    "t": "Sleep, it will pass",
+    "ic": "😴",
+    "pts": 2
+   },
+   {
+    "t": "Go take photos",
+    "ic": "📸",
+    "pts": 0
+   }
+  ],
+  "why": "Move early, carry what matters."
+ },
+ {
+  "id": "c03",
+  "emoji": "🌀",
+  "title": "Storm warning",
+  "text": "A big storm is coming for your trip.",
+  "fx": "wind",
+  "options": [
+   {
+    "t": "Reschedule, get a refund",
+    "ic": "🔄",
+    "pts": 20
+   },
+   {
+    "t": "Go anyway",
+    "ic": "🧳",
+    "pts": 0
+   },
+   {
+    "t": "Ignore the alert",
+    "ic": "🙈",
+    "pts": 0
+   },
+   {
+    "t": "Decide at the airport",
+    "ic": "🤷",
+    "pts": 6
+   }
+  ],
+  "why": "Plan B first, then travel."
+ },
+ {
+  "id": "c04",
+  "emoji": "🔌",
+  "title": "Power cut!",
+  "text": "Your online exam has 10 minutes left.",
+  "fx": "alarm",
+  "options": [
+   {
+    "t": "Switch to phone hotspot",
+    "ic": "📶",
+    "pts": 20
+   },
+   {
+    "t": "Call teacher, keep trying",
+    "ic": "📞",
+    "pts": 12
+   },
+   {
+    "t": "Panic",
+    "ic": "😭",
+    "pts": 0
+   },
+   {
+    "t": "Give up",
+    "ic": "🛌",
+    "pts": 0
+   }
+  ],
+  "why": "Have a backup ready for key moments."
+ },
+ {
+  "id": "c05",
+  "emoji": "📩",
+  "title": "You 'won' ₹50,000!",
+  "text": "A text says: click this link now.",
+  "fx": "glitch",
+  "options": [
+   {
+    "t": "Delete and block",
+    "ic": "🚫",
+    "pts": 20
+   },
+   {
+    "t": "Click, free money!",
+    "ic": "🔗",
+    "pts": 0
+   },
+   {
+    "t": "Forward to friends",
+    "ic": "📤",
+    "pts": 0
+   },
+   {
+    "t": "Reply with OTP",
+    "ic": "🔢",
+    "pts": 0
+   }
+  ],
+  "why": "Free-money links are traps."
+ },
+ {
+  "id": "c06",
+  "emoji": "👛",
+  "title": "Wallet lost",
+  "text": "Your cards and cash are gone.",
+  "fx": "alarm",
+  "options": [
+   {
+    "t": "Block the cards now",
+    "ic": "🔒",
+    "pts": 20
+   },
+   {
+    "t": "Hope it comes back",
+    "ic": "🤞",
+    "pts": 4
+   },
+   {
+    "t": "Wait till Monday",
+    "ic": "😴",
+    "pts": 0
+   },
+   {
+    "t": "Post on Instagram",
+    "ic": "📝",
+    "pts": 2
+   }
+  ],
+  "why": "Block first, search later."
+ },
+ {
+  "id": "c07",
+  "emoji": "🎤",
+  "title": "Rain on concert day",
+  "text": "80% rain is forecast for your outdoor event.",
+  "fx": "rain",
+  "options": [
+   {
+    "t": "Book a covered backup",
+    "ic": "⛺",
+    "pts": 20
+   },
+   {
+    "t": "Just pray",
+    "ic": "🙏",
+    "pts": 0
+   },
+   {
+    "t": "Cancel everything",
+    "ic": "❌",
+    "pts": 6
+   },
+   {
+    "t": "Raise ticket prices",
+    "ic": "🎟️",
+    "pts": 0
+   }
+  ],
+  "why": "Prepare for the risk, don't pray."
+ },
+ {
+  "id": "c08",
+  "emoji": "🗣️",
+  "title": "Fake rumour",
+  "text": "A viral post says your snack brand is unsafe.",
+  "fx": "alarm",
+  "options": [
+   {
+    "t": "Post the truth and lab proof",
+    "ic": "📢",
+    "pts": 20
+   },
+   {
+    "t": "Stay silent",
+    "ic": "🤐",
+    "pts": 4
+   },
+   {
+    "t": "Fight in comments",
+    "ic": "😡",
+    "pts": 0
+   },
+   {
+    "t": "Delete your page",
+    "ic": "🗑️",
+    "pts": 0
+   }
+  ],
+  "why": "Be fast, calm and honest."
+ },
+ {
+  "id": "c09",
+  "emoji": "🏏",
+  "title": "Star player injured",
+  "text": "Your best bowler is out before the final.",
+  "fx": "alarm",
+  "options": [
+   {
+    "t": "Use your trained backup",
+    "ic": "🧢",
+    "pts": 20
+   },
+   {
+    "t": "Play him injured",
+    "ic": "🤕",
+    "pts": 2
+   },
+   {
+    "t": "Forfeit the match",
+    "ic": "🏳️",
+    "pts": 0
+   },
+   {
+    "t": "Pick a random fan",
+    "ic": "🎲",
+    "pts": 3
+   }
+  ],
+  "why": "Always train a backup."
+ },
+ {
+  "id": "c10",
+  "emoji": "🔐",
+  "title": "Insta hacked!",
+  "text": "Someone else is posting from your account.",
+  "fx": "glitch",
+  "options": [
+   {
+    "t": "New password, log out all",
+    "ic": "🔑",
+    "pts": 20
+   },
+   {
+    "t": "Make a new account",
+    "ic": "🆕",
+    "pts": 6
+   },
+   {
+    "t": "Do nothing",
+    "ic": "🙈",
+    "pts": 0
+   },
+   {
+    "t": "Ask hacker nicely",
+    "ic": "😅",
+    "pts": 0
+   }
+  ],
+  "why": "Lock the door first."
+ },
+ {
+  "id": "c11",
+  "emoji": "🥚",
+  "title": "All eggs, one basket",
+  "text": "Your whole savings sit in one risky bet. It drops 50%.",
+  "fx": "fall:🥚",
+  "options": [
+   {
+    "t": "Spread out from now on",
+    "ic": "🧺",
+    "pts": 20
+   },
+   {
+    "t": "Double down",
+    "ic": "🎰",
+    "pts": 0
+   },
+   {
+    "t": "Never look again",
+    "ic": "🙈",
+    "pts": 2
+   },
+   {
+    "t": "Blame friends",
+    "ic": "😡",
+    "pts": 0
+   }
+  ],
+  "why": "Don't put everything in one place."
+ },
+ {
+  "id": "c12",
+  "emoji": "⏳",
+  "title": "Late payments",
+  "text": "Customers owe you money and pay 2 months late.",
+  "fx": "fall:⏳",
+  "options": [
+   {
+    "t": "Set clear due dates and reminders",
+    "ic": "📝",
+    "pts": 20
+   },
+   {
+    "t": "Wait and hope",
+    "ic": "🤷",
+    "pts": 2
+   },
+   {
+    "t": "Shout at them",
+    "ic": "😠",
+    "pts": 0
+   },
+   {
+    "t": "Give a bigger discount",
+    "ic": "🎁",
+    "pts": 6
+   }
+  ],
+  "why": "Chase on time, set rules early."
+ }
+]

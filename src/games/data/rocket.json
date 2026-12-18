@@ -1,0 +1,130 @@
+[
+ {
+  "id": "r01",
+  "company": "FireClash Games",
+  "emoji": "🎮",
+  "news": "Its new game got 10 crore downloads in a week.",
+  "answer": "buy",
+  "why": "A hit game brings in loads of money."
+ },
+ {
+  "id": "r02",
+  "company": "Sneakerverse",
+  "emoji": "👟",
+  "news": "A famous cricketer just signed to wear its shoes.",
+  "answer": "buy",
+  "why": "Fans copy stars. Sales jump."
+ },
+ {
+  "id": "r03",
+  "company": "ChaiHub",
+  "emoji": "☕",
+  "news": "Food inspectors found insects at its biggest outlet.",
+  "answer": "sell",
+  "why": "People stop buying when trust breaks."
+ },
+ {
+  "id": "r04",
+  "company": "StreamOn",
+  "emoji": "📺",
+  "news": "It lost the rights to stream the IPL.",
+  "answer": "sell",
+  "why": "Fewer viewers means fewer ads and subscribers."
+ },
+ {
+  "id": "r05",
+  "company": "VoltBike",
+  "emoji": "🏍️",
+  "news": "Its new electric bike sold out in 2 hours.",
+  "answer": "buy",
+  "why": "Huge demand means big sales ahead."
+ },
+ {
+  "id": "r06",
+  "company": "Zappy Phones",
+  "emoji": "📱",
+  "news": "Thousands of its new phones overheat.",
+  "answer": "sell",
+  "why": "Refunds and bad press cost a lot."
+ },
+ {
+  "id": "r07",
+  "company": "GlowUp Beauty",
+  "emoji": "💄",
+  "news": "The biggest influencer is now its brand face. Orders tripled.",
+  "answer": "buy",
+  "why": "More orders, more profit."
+ },
+ {
+  "id": "r08",
+  "company": "PizzaPal",
+  "emoji": "🍕",
+  "news": "Its founder is caught in a cheating scandal.",
+  "answer": "sell",
+  "why": "Investors hate scandals."
+ },
+ {
+  "id": "r09",
+  "company": "TechTute",
+  "emoji": "📚",
+  "news": "The government banned its app for a month.",
+  "answer": "sell",
+  "why": "No app, no customers, no income."
+ },
+ {
+  "id": "r10",
+  "company": "MovieMax",
+  "emoji": "🎬",
+  "news": "Its new film crossed ₹500 crore at the box office.",
+  "answer": "buy",
+  "why": "A blockbuster means big profits."
+ },
+ {
+  "id": "r11",
+  "company": "CloudNine Airlines",
+  "emoji": "✈️",
+  "news": "All its planes are grounded for safety checks.",
+  "answer": "sell",
+  "why": "No flights means no income."
+ },
+ {
+  "id": "r12",
+  "company": "SnackBox",
+  "emoji": "🍫",
+  "news": "It won an order for every school canteen in the city.",
+  "answer": "buy",
+  "why": "A giant order means steady sales."
+ },
+ {
+  "id": "r13",
+  "company": "WaveNet",
+  "emoji": "📶",
+  "news": "Its plans are now the cheapest. 5 lakh people switched.",
+  "answer": "buy",
+  "why": "More customers, more revenue."
+ },
+ {
+  "id": "r14",
+  "company": "DesiBurger",
+  "emoji": "🍔",
+  "news": "Its CEO passed away suddenly. No successor named.",
+  "answer": "sell",
+  "why": "Uncertainty scares investors."
+ },
+ {
+  "id": "r15",
+  "company": "MegaMart",
+  "emoji": "🛒",
+  "news": "Its biggest rival just shut every store.",
+  "answer": "buy",
+  "why": "Their customers now come to MegaMart."
+ },
+ {
+  "id": "r16",
+  "company": "PowerPlay Energy",
+  "emoji": "🔋",
+  "news": "It got a giant order for 1 lakh batteries.",
+  "answer": "buy",
+  "why": "Big order, big sales."
+ }
+]

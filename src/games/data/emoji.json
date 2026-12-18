@@ -1,0 +1,222 @@
+[
+ {
+  "id": "e01",
+  "emojis": "🦁 👑 🌅",
+  "answer": "The Lion King",
+  "wrong": [
+   "Frozen",
+   "Moana",
+   "Aladdin"
+  ],
+  "fact": "'Hakuna Matata' means no worries."
+ },
+ {
+  "id": "e02",
+  "emojis": "🕷️ 🧑 🏙️",
+  "answer": "Spider-Man",
+  "wrong": [
+   "Batman",
+   "Iron Man",
+   "Thor"
+  ],
+  "fact": "Peter Parker is a school kid with a secret."
+ },
+ {
+  "id": "e03",
+  "emojis": "🚢 🧊 ❤️",
+  "answer": "Titanic",
+  "wrong": [
+   "Frozen",
+   "Aquaman",
+   "Moana"
+  ],
+  "fact": "It sank in 1912, on its very first trip."
+ },
+ {
+  "id": "e04",
+  "emojis": "🧙‍♂️ ⚡ 👓",
+  "answer": "Harry Potter",
+  "wrong": [
+   "Narnia",
+   "Dr Strange",
+   "Shrek"
+  ],
+  "fact": "Hogwarts Express leaves from Platform 9¾."
+ },
+ {
+  "id": "e05",
+  "emojis": "🏏 🌾 ☀️",
+  "answer": "Lagaan",
+  "wrong": [
+   "Dangal",
+   "Chak De",
+   "3 Idiots"
+  ],
+  "fact": "Lagaan was nominated for an Oscar."
+ },
+ {
+  "id": "e06",
+  "emojis": "🚕 📱 📍",
+  "answer": "Uber",
+  "wrong": [
+   "Zomato",
+   "Netflix",
+   "Amazon"
+  ],
+  "fact": "Uber started in San Francisco in 2009."
+ },
+ {
+  "id": "e07",
+  "emojis": "🍕 🛵 📱",
+  "answer": "Food delivery",
+  "wrong": [
+   "Online classes",
+   "Cab booking",
+   "Music app"
+  ],
+  "fact": "Order, cook, ride, door. About 30 minutes."
+ },
+ {
+  "id": "e08",
+  "emojis": "👻 📸 🟡",
+  "answer": "Snapchat",
+  "wrong": [
+   "Instagram",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "fact": "Photos vanish. The ghost has a name: Ghostface Chillah."
+ },
+ {
+  "id": "e09",
+  "emojis": "🍎 📱 💻",
+  "answer": "Apple",
+  "wrong": [
+   "Samsung",
+   "Google",
+   "Nokia"
+  ],
+  "fact": "Apple began in a garage in 1976."
+ },
+ {
+  "id": "e10",
+  "emojis": "🔴 ▶️ 📺",
+  "answer": "YouTube",
+  "wrong": [
+   "Netflix",
+   "Spotify",
+   "Hotstar"
+  ],
+  "fact": "The first video was 19 seconds, about a zoo."
+ },
+ {
+  "id": "e11",
+  "emojis": "🏠 🎲 💰",
+  "answer": "Monopoly",
+  "wrong": [
+   "Ludo",
+   "Chess",
+   "Carrom"
+  ],
+  "fact": "Collect rent, buy streets, avoid jail."
+ },
+ {
+  "id": "e12",
+  "emojis": "🧱 ⛏️ 🟩",
+  "answer": "Minecraft",
+  "wrong": [
+   "Fortnite",
+   "Roblox",
+   "Subway Surfers"
+  ],
+  "fact": "The best-selling video game of all time."
+ },
+ {
+  "id": "e13",
+  "emojis": "🥤 🔴 🎄",
+  "answer": "Coca-Cola",
+  "wrong": [
+   "Pepsi",
+   "Frooti",
+   "Maaza"
+  ],
+  "fact": "Its ads helped make Santa's red suit famous."
+ },
+ {
+  "id": "e14",
+  "emojis": "🏰 🐭 🎢",
+  "answer": "Disney",
+  "wrong": [
+   "Netflix",
+   "Spotify",
+   "Nokia"
+  ],
+  "fact": "Mickey Mouse first appeared in 1928."
+ },
+ {
+  "id": "e15",
+  "emojis": "🔍 🌐 📧",
+  "answer": "Google",
+  "wrong": [
+   "Amazon",
+   "Netflix",
+   "Zomato"
+  ],
+  "fact": "Named after 'googol': 1 followed by 100 zeros."
+ },
+ {
+  "id": "e16",
+  "emojis": "🇮🇳 💳 📲",
+  "answer": "UPI",
+  "wrong": [
+   "ATM",
+   "Bitcoin",
+   "Cheque"
+  ],
+  "fact": "India does billions of UPI payments a month."
+ },
+ {
+  "id": "e17",
+  "emojis": "🍫 🥛 🟣",
+  "answer": "Dairy Milk",
+  "wrong": [
+   "KitKat",
+   "Maggi",
+   "Parle-G"
+  ],
+  "fact": "Cadbury's purple is a protected colour."
+ },
+ {
+  "id": "e18",
+  "emojis": "🍜 ⏱️ 👶",
+  "answer": "Maggi",
+  "wrong": [
+   "Pasta",
+   "Frooti",
+   "Parle-G"
+  ],
+  "fact": "The famous 2-minute noodles."
+ },
+ {
+  "id": "e19",
+  "emojis": "🏏 🦁 💛",
+  "answer": "CSK",
+  "wrong": [
+   "MI",
+   "RCB",
+   "KKR"
+  ],
+  "fact": "The Yellow Army from Chennai."
+ },
+ {
+  "id": "e20",
+  "emojis": "🧑‍🚀 🌕 🇮🇳",
+  "answer": "Chandrayaan",
+  "wrong": [
+   "Apollo",
+   "Voyager",
+   "Hubble"
+  ],
+  "fact": "Chandrayaan-3 landed near the Moon's south pole."
+ }
+]
