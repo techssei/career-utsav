@@ -2,7 +2,7 @@
   "name": "career-utsav",
   "version": "0.1.0",
   "private": true,
-  "description": "SSEI Career Utsav stall: Secret Santa landing page, play codes, live scoring and leaderboard",
+  "description": "SSEI at Umang 2026: sign-up, waitlist, band codes and staff admin",
   "main": "src/server.js",
   "engines": {
     "node": ">=20"

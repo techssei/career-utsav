@@ -1,9 +1,8 @@
 // Decoration only: every page works the same without it. People who ask their device for less
 // motion get the end result straight away.
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const wait = (ms) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
 
-const COLOURS = ['#f0cb66', '#ffffff', '#2f9b72', '#ff9d8a', '#bfd8ef'];
+const COLOURS = ['#f6bd2c', '#ffffff', '#2456e6', '#e0344f', '#8fb0ff'];
 
 function fit(canvas, w, h) {
   const d = Math.min(devicePixelRatio || 1, 2);
@@ -12,46 +11,6 @@ function fit(canvas, w, h) {
   const c = canvas.getContext('2d');
   c.scale(d, d);
   return c;
-}
-
-/** Slow snow inside `host`, behind its content. */
-export function snow(host) {
-  if (calm || !host) return;
-  const canvas = document.createElement('canvas');
-  canvas.className = 'snow';
-  canvas.setAttribute('aria-hidden', 'true');
-  host.prepend(canvas);
-  let c;
-  let w = 0;
-  let h = 0;
-  let flakes = [];
-  new ResizeObserver(() => {
-    w = host.clientWidth;
-    h = host.clientHeight;
-    c = fit(canvas, w, h);
-    const n = Math.min(70, Math.round((w * h) / 9000));
-    flakes = Array.from({ length: n }, () => ({
-      x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.4, v: 14 + Math.random() * 26, p: Math.random() * 6.3
-    }));
-  }).observe(host);
-  let last = performance.now();
-  requestAnimationFrame(function frame(t) {
-    const dt = Math.min(0.05, (t - last) / 1000);
-    last = t;
-    if (c) {
-      c.clearRect(0, 0, w, h);
-      c.fillStyle = 'rgba(255,255,255,.6)';
-      for (const f of flakes) {
-        f.y += f.v * dt;
-        f.x += Math.sin(t / 1400 + f.p) * 9 * dt;
-        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
-        c.beginPath();
-        c.arc(f.x, f.y, f.r, 0, 6.3);
-        c.fill();
-      }
-    }
-    requestAnimationFrame(frame);
-  });
 }
 
 /** A burst of paper from the middle of `el`. */
@@ -96,18 +55,6 @@ export function confetti(el, count = 90) {
       c.restore();
     }
     requestAnimationFrame(frame);
-  });
-}
-
-/** Counts up to `to`, writing each step with `format`. */
-export function countUp(el, to, format) {
-  if (calm) { el.textContent = format(to); return; }
-  el.textContent = format(0);
-  const start = performance.now();
-  requestAnimationFrame(function frame(t) {
-    const k = Math.min(1, (t - start) / 1300);
-    el.textContent = format(k < 1 ? Math.round(to * (1 - (1 - k) ** 3)) : to);
-    if (k < 1) requestAnimationFrame(frame);
   });
 }
 

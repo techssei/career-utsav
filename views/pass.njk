@@ -1,45 +1,70 @@
 {% extends "layout.njk" %}
 {% import "parts.njk" as parts %}
-{% block title %}Your {{ content.event }} player code{% endblock %}
+{% block title %}Your sign-up, {{ content.event }}{% endblock %}
+{% set first = person.name.split(' ')[0] %}
 {% block body %}
 {{ parts.top(content) }}
-<main id="pass" data-token="{{ player.token }}" data-state="{{ state }}">
-  <section class="present present--choose" id="choose" hidden>{{ parts.lights() }}<div class="wrap">
-    <div>
-      <h1>{{ player.name.split(' ')[0] }}, Santa left you something.</h1>
-      <p class="lead">Open it to get your player code. You'll use it for every game.</p>
+<main id="pass" data-token="{{ person.token }}" data-state="{{ state }}">
+  <section class="stage stage--pass" id="stage">{{ parts.show() }}
+    <div class="wrap" data-step="follow" hidden>
+      <h1 tabindex="-1">Two follows to go, {{ first }}.</h1>
+      <p class="lead">Tap each one, follow the page on Instagram, then come back here.</p>
+      <ul class="follow">
+        {% for f in content.follow %}
+        <li>
+          <a href="{{ f.url }}" target="_blank" rel="noopener" data-account="{{ f.id }}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle class="dot" cx="17" cy="7" r="1.2"/></svg>
+            <span><b>Follow {{ f.handle }}</b><small>{{ f.name }}</small></span>
+          </a>
+          <label><input type="checkbox" value="{{ f.id }}" data-handle="{{ f.handle }}"> I follow {{ f.handle }}</label>
+        </li>
+        {% endfor %}
+      </ul>
+      <button class="button button--sun" id="join" type="button" disabled></button>
+      <p class="hint" id="join-hint" role="status"></p>
     </div>
-    <ul class="boxes boxes--one"><li><button class="box box--0" id="gift" type="button">
-      <i class="lid" aria-hidden="true"></i><strong>Your player code</strong><span>Tap to open</span>
-    </button></li></ul>
-  </div></section>
-  <section class="present present--pass" id="ticket" hidden><div class="wrap">
-    <div class="gift">
-      {{ parts.bow() }}
-      <div class="tag swing"><div class="tag-body pass">
-        <h1 class="who" id="who" tabindex="-1">{{ player.name }}, your player code is</h1>
-        <p class="code" id="code"></p>
-        <p class="hint">Tell it to our team at any table game. Your score is the average of the games you play.</p>
-        <a class="button button--wide play" href="/play/">Play the games</a>
-        <div class="result" id="result" hidden>
-          <p class="points" id="points"></p>
-          <p id="rank" role="status"></p>
-        </div>
-      </div></div>
+
+    <div class="wrap" data-step="waitlist" hidden>
+      <h1 tabindex="-1">You've joined the waitlist, {{ first }}.</h1>
+      <p class="lead">Your code appears here on 29 December.</p>
     </div>
-  </div></section>
-  <section class="section" id="courses" hidden><div class="wrap">
-    <h2 id="courses-title"></h2>
-    <p class="intro" id="courses-lead"></p>
-    <ul class="courses" id="course-list"></ul>
-  </div></section>
-  <section class="section" id="standings" hidden><div class="wrap">
-    <h2>Leaderboard</h2>
-    <ol class="board" id="board"></ol>
-  </div></section>
+    <div class="wrap" data-step="code" hidden>
+      <h1 tabindex="-1">{{ first }}, here's your code.</h1>
+      <p class="lead">Show it at the SSEI stall. Our team enters it and gives you your band.</p>
+    </div>
+    <div class="wrap" data-step="confirmed" hidden>
+      <h1 tabindex="-1">You're in, {{ first }}.</h1>
+      <p class="lead">Your code is confirmed. Enjoy Darshan Raval's set.</p>
+    </div>
+
+    <div class="band" id="band" hidden>
+      <div class="band-in"><span class="band-name">{{ person.name }}</span><strong id="band-text"></strong><span class="band-tag">SSEI at Umang</span></div>
+    </div>
+
+    <div class="wrap" data-step="waitlist" hidden>
+      {{ parts.countdown() }}
+      <p class="after"><b>On 29 December,</b> open this page again on this phone. On another phone, sign up with the same number and email and you'll be back here, still on the list.</p>
+    </div>
+    <div class="wrap" data-step="code" hidden>
+      <p class="after">The code works once, so keep it to yourself. This page changes as soon as our team confirms it.</p>
+    </div>
+    <div class="wrap" data-step="confirmed" hidden>
+      <div class="card contest" id="contest" hidden>
+        {{ parts.tickets() }}
+        <h2>{{ content.contest.title }}</h2>
+        <p>{{ content.contest.lead }}</p>
+        <ol>{% for t in content.contest.steps %}<li>{{ t }}</li>{% endfor %}</ol>
+        <p><b>{{ content.contest.tip }}</b></p>
+        <a class="button button--wide" href="https://www.instagram.com/" target="_blank" rel="noopener">Open Instagram</a>
+        <p class="fine">{{ content.contest.fine }}</p>
+      </div>
+    </div>
+  </section>
+  {{ parts.ribbon(content) }}
+  {% if showContest %}<div id="prize-later" hidden>{{ parts.prize(content, true) }}</div>{% endif %}
+  <div class="wrap friend"><a href="/?new=1">Sign up a friend on this phone</a></div>
 </main>
 {{ parts.foot(content) }}
 <p class="offline" id="offline" role="status" hidden></p>
-<template id="ride-art">{{ parts.reindeer() }}{{ parts.sleigh() }}</template>
 <script type="module" src="/static/js/pass.js"></script>
 {% endblock %}

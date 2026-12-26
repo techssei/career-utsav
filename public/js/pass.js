@@ -1,78 +1,111 @@
-import { $, h, live, points, ordinal, boardRows } from './common.js';
-import { snow, confetti, countUp, replay, wait } from './fx.js';
-import { ride } from './ride.js';
+import { $, send } from './common.js';
+import { confetti, replay } from './fx.js';
+import { countdown } from './countdown.js';
 
-// The first time, a present waits here: opening it sends Santa off with the player code.
-// After that the page goes straight to the code, the score and the leaderboard.
+// One page, four steps: follow, then waitlist or code (whichever is on), then confirmed.
+// The server decides the step; this only draws it and asks again now and then.
 const root = $('#pass');
 const api = `/api/pass/${root.dataset.token}`;
-const seenKey = `utsav-code-${root.dataset.token}`;
+const boxes = [...document.querySelectorAll('.follow input')];
+// Which Instagram pages they have opened. Some in-app browsers block storage, so memory counts too.
+const opened = new Set();
+const remember = (id) => { opened.add(id); try { localStorage.setItem(`umang-opened-${id}`, '1'); } catch { /* blocked */ } };
+const hasOpened = (id) => { try { return opened.has(id) || localStorage.getItem(`umang-opened-${id}`) === '1'; } catch { return false; } };
+const join = $('#join');
 let state = JSON.parse(root.dataset.state);
-let opened = localStorage.getItem(seenKey) === '1' || state.plays.length > 0;
-let opening = false;
+let timer;
+let counting;
 
-snow($('#choose'));
-
-$('#gift').addEventListener('click', async (e) => {
-  if (opening) return;
-  opening = true;
-  const box = e.currentTarget;
-  box.classList.add('shaking');
-  await wait(600);
-  box.classList.remove('shaking');
-  box.classList.add('open');
-  confetti(box, 50);
-  await wait(200);
-  await ride(box, state.code, () => {
-    opened = true;
-    localStorage.setItem(seenKey, '1');
-    render();
-    window.scrollTo({ top: 0 });
-  });
-  opening = false;
-  replay($('.tag'), 'swing');
-  confetti($('.tag'), 70);
-  $('#who').focus({ preventScroll: true });
-});
+// Close watch only while someone is at the stall with a code; the waitlist can wait a minute.
+const EVERY = { waitlist: 60000, code: 8000 };
 
 function render() {
-  $('#choose').hidden = opened;
-  $('#ticket').hidden = !opened;
-  $('#code').textContent = state.code;
-  const played = state.plays.length;
-  $('#result').hidden = !played;
-  if (played) {
-    $('#points').textContent = `Your score: ${points(state.average)}`;
-    $('#rank').textContent = `${played} ${played === 1 ? 'game' : 'games'} played. You're ${ordinal(state.rank)} of ${state.total} on the leaderboard.`;
+  for (const el of document.querySelectorAll('[data-step]')) el.hidden = el.dataset.step !== state.step;
+  $('#stage').dataset.now = state.step;
+  renderFollow();
+  if (state.opensAt !== counting) {
+    counting = state.opensAt;
+    // Spread out a little, so a full waitlist doesn't ask in the same second.
+    countdown(counting, () => schedule(1000 + Math.random() * 6000));
   }
-  $('#courses').hidden = !state.courses;
-  if (state.courses) {
-    $('#courses-title').textContent = state.courses.title;
-    $('#courses-lead').textContent = state.courses.lead;
-    $('#course-list').replaceChildren(...state.courses.items.map((c) => h('li', {},
-      h('a', { href: c.url, target: '_blank', rel: 'noopener' }, h('b', {}, c.name), h('span', {}, c.text)))));
-  }
-  $('#standings').hidden = !opened || !state.leaders.length;
-  $('#board').replaceChildren(...boardRows(state.leaders));
+  const later = $('#prize-later'); // told early; after the band it is the end card instead
+  if (later) later.hidden = !state.contest || !['waitlist', 'code'].includes(state.step);
+  $('#contest').hidden = !state.contest;
+  $('#band').hidden = state.step === 'follow';
+  $('#band-text').textContent = state.code || '29 December';
+  $('#band-text').classList.toggle('is-code', !!state.code);
 }
 
-render();
-live(api, 5000, {
-  rev: state.rev,
-  onData(next) {
-    if (next.rev < state.rev) return; // a slow reply from before the last change
-    const scored = next.plays.length > state.plays.length;
-    state = next;
-    if (opening) return; // the ride shows the code; the rest can wait
-    render();
-    if (scored && opened) {
-      replay($('.tag'), 'swing');
-      countUp($('#points'), state.average, (n) => `Your score: ${points(n)}`);
-      confetti($('.tag'), 140);
-    }
-  },
-  onStatus(r) {
-    $('#offline').hidden = r.ok;
-    if (!r.ok) $('#offline').textContent = r.status === 404 ? r.data.error : 'You\'re offline. Your code still works, and your score will appear when you reconnect.';
+function renderFollow(message) {
+  const left = boxes.filter((b) => !b.checked).length;
+  join.disabled = left > 0;
+  join.textContent = state.open ? 'Show my code' : 'Join the waitlist';
+  $('#join-hint').textContent = message || (left === 2 ? 'Follow both to continue.' : left === 1 ? 'One more to go.' : '');
+}
+
+function update(next) {
+  const moved = next.step !== state.step;
+  state = next;
+  render();
+  if (moved) {
+    window.scrollTo({ top: 0 });
+    document.querySelector(`[data-step='${state.step}'] h1`)?.focus({ preventScroll: true });
+    replay($('#band'), 'arrive');
+    if (state.step === 'confirmed') confetti($('#band'), 140);
   }
+  schedule();
+}
+
+async function check() {
+  clearTimeout(timer);
+  if (document.hidden) return;
+  const r = await send('GET', api);
+  offline(r);
+  if (r.ok) update(r.data);
+  else if (r.status !== 404) schedule(8000); // 404: removed, so stop asking
+}
+function schedule(ms = EVERY[state.step]) {
+  clearTimeout(timer);
+  if (ms) timer = setTimeout(check, ms);
+}
+function offline(r) {
+  $('#offline').hidden = r.ok;
+  if (!r.ok) $('#offline').textContent = r.status === 0 ? 'You\'re offline. This page updates when you reconnect.' : r.data.error;
+}
+
+const save = (b) => fetch(`${api}/follow`, {
+  method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ account: b.value, done: b.checked })
+}).catch(() => {}); // sent again by the button below
+for (const b of boxes) {
+  b.checked = state.followed.includes(b.value);
+  document.querySelector(`[data-account='${b.value}']`).addEventListener('click', () => {
+    // Opening the page ticks its box. keepalive: the phone may switch to Instagram straight away.
+    remember(b.value);
+    b.checked = true;
+    renderFollow();
+    save(b);
+  });
+  b.addEventListener('change', () => {
+    if (b.checked && !hasOpened(b.value)) {
+      b.checked = false;
+      renderFollow(`Tap Follow ${b.dataset.handle} first.`);
+      return;
+    }
+    renderFollow();
+    save(b);
+  });
+}
+
+join.addEventListener('click', async () => {
+  join.disabled = true;
+  // Sent again in case a tick didn't get through.
+  for (const b of boxes) await send('POST', `${api}/follow`, { account: b.value, done: true });
+  const r = await send('POST', `${api}/join`, {});
+  offline(r);
+  if (r.ok) update(r.data); else join.disabled = false;
 });
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+window.addEventListener('online', check);
+render();
+schedule();

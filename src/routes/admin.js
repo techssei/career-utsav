@@ -8,6 +8,8 @@ const rateLimit = require('express-rate-limit');
 const bcrypt = require('bcryptjs');
 const config = require('../config');
 const repos = require('../repos');
+const content = require('../content');
+const { settings, signups } = require('../umang');
 const v = require('../lib/validate');
 const { pool } = require('../db/pool');
 const { wrap, revParam } = require('../lib/http');
@@ -22,7 +24,7 @@ router.use(session({
   resave: false,
   saveUninitialized: false,
   // Covers a full event day without signing in again.
-  cookie: { httpOnly: true, sameSite: 'lax', secure: config.isProd, maxAge: 14 * 60 * 60 * 1000, path: '/admin' }
+  cookie: { httpOnly: true, sameSite: 'lax', secure: config.isProd, maxAge: 24 * 60 * 60 * 1000, path: '/admin' }
 }));
 router.use((req, res, next) => {
   if (req.method === 'GET' || req.method === 'HEAD' || req.get('X-Utsav-Admin') === '1') return next();
@@ -47,7 +49,7 @@ router.get('/login', (req, res) => (req.admin ? res.redirect('/admin') : res.ren
 router.post('/api/login', loginLimiter, wrap(async (req, res) => {
   const name = String(req.body.username || '').trim().toLowerCase().slice(0, 60);
   const keys = [`admin-fail:${req.ip}|${name}`, `admin-fail:${req.ip}`];
-  if ((await limit.over(keys[0], 10, 900)) || (await limit.over(keys[1], 50, 900))) {
+  if ((await limit.over(keys[0], 10, 900)) || (await limit.over(keys[1], 300, 900))) {
     return res.status(429).json({ error: 'Too many attempts. Wait 15 minutes and try again.' });
   }
   const user = await repos.admins.byUsername(name);
@@ -70,49 +72,41 @@ router.use((req, res, next) => {
 
 router.get('/', (req, res) => res.render('admin.njk', { admin: req.admin }));
 
-// The live feed. Send the last revision seen; get back only what changed since, or 204.
+// The live feed. Send the last revision seen; get back only what changed since. Settings always
+// come along: codes can open by the clock, which changes no row.
 router.get('/api/changes', wrap(async (req, res) => {
-  const since = revParam(req);
   const rev = await repos.currentRev();
-  if (rev === since) return res.status(204).end();
-  const [players, games] = await Promise.all([repos.players.changedSince(since), repos.games.all()]);
-  res.json({ rev, players, games });
+  const since = revParam(req);
+  const [people, s] = await Promise.all([rev === since ? [] : signups.changedSince(since), settings.get()]);
+  res.json({ rev, people, settings: s });
 }));
 
-router.post('/api/plays', wrap(async (req, res) => {
-  const { data, errors } = v.check(v.play, req.body);
-  if (errors) return res.status(422).json({ error: Object.values(errors)[0] });
-  try {
-    if (await repos.plays.record({ ...data, adminId: req.admin.id })) return res.status(201).json({ ok: true });
-  } catch (e) {
-    if (e.code !== '23505') throw e;
-    return res.status(409).json({ error: 'This player already has a score for this game, and each game counts once. Remove the old score first.' });
-  }
-  // Not inserted: either a retry of a save that did go through, or the score was refused.
-  const before = await repos.plays.byRequest(data.requestId);
-  if (!before) return res.status(409).json({ error: 'Not saved. The score is above this game\'s maximum, or the player was removed.' });
-  if (before.player_id === data.playerId && before.game_id === data.gameId && before.score === data.score) return res.json({ ok: true });
-  res.status(409).json({ error: 'A different score was already saved for this entry. Check the list, then enter it again.' });
+const personId = (req) => Number(req.params.id);
+router.post('/api/people/:id(\\d{1,9})/confirm', wrap(async (req, res) => {
+  if (!(await settings.get()).open) return res.status(409).json({ error: 'Codes are not open yet. Open them in the Settings tab first.' });
+  if (await signups.confirm(personId(req), req.admin.id)) return res.json({ ok: true });
+  const p = await signups.byId(personId(req));
+  if (!p) return res.status(404).json({ error: 'This person was removed.' });
+  res.status(409).json({ error: p.confirmed_at ? `This code was already used (${p.confirmed_name || 'staff'}). Don't give a second band.` : 'They haven\'t finished the Instagram step yet, so they have no code to show.' });
 }));
-router.delete('/api/plays/:id(\\d{1,9})', wrap(async (req, res) => {
-  await repos.plays.void(Number(req.params.id), req.admin.id);
+router.delete('/api/people/:id(\\d{1,9})/confirm', wrap(async (req, res) => {
+  await signups.unconfirm(personId(req));
+  req.log.info({ adminId: req.admin.id, signupId: personId(req) }, 'confirmation undone');
   res.json({ ok: true });
 }));
-router.delete('/api/players/:id(\\d{1,9})', wrap(async (req, res) => {
-  await repos.players.remove(Number(req.params.id));
-  req.log.info({ adminId: req.admin.id, playerId: Number(req.params.id) }, 'player removed');
+router.delete('/api/people/:id(\\d{1,9})', wrap(async (req, res) => {
+  if (!(await signups.remove(personId(req)))) return res.status(409).json({ error: 'They already have a band, or were already removed.' });
+  req.log.info({ adminId: req.admin.id, signupId: personId(req) }, 'signup removed');
   res.json({ ok: true });
 }));
 
-const saveGame = wrap(async (req, res) => {
-  const { data, errors } = v.check(v.game, req.body);
+router.put('/api/settings', wrap(async (req, res) => {
+  const { data, errors } = v.check(v.eventSettings, req.body);
   if (errors) return res.status(422).json({ error: Object.values(errors)[0] });
-  const game = req.params.id ? await repos.games.update(Number(req.params.id), data) : await repos.games.create(data);
-  if (!game) return res.status(409).json({ error: 'Scores are already saved for this game, so its highest score can\'t change.' });
-  res.json({ ok: true });
-});
-router.post('/api/games', saveGame);
-router.put('/api/games/:id(\\d{1,9})', saveGame);
+  await settings.save(data);
+  req.log.info({ adminId: req.admin.id, ...data }, 'settings changed');
+  res.json(await settings.get());
+}));
 
 // A leading quote stops Excel running a name like "=1+1" as a formula.
 function csvCell(x) {
@@ -121,10 +115,12 @@ function csvCell(x) {
   return `"${s.replace(/"/g, '""')}"`;
 }
 router.get('/export.csv', wrap(async (_req, res) => {
-  const head = ['Rank', 'Average', 'Code', 'Name', 'Phone', 'Email', 'Student or parent', 'Games played', 'Registered'];
-  const lines = (await repos.exportRows()).map((r) => [r.rank, r.points, r.code, r.name, r.phone, r.email, r.role, r.games, r.created_at]);
-  res.attachment(`career-utsav-${new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })}.csv`);
-  res.type('text/csv').send(`﻿${[head, ...lines].map((l) => l.map(csvCell).join(',')).join('\r\n')}`);
+  const head = ['Code', 'Name', 'Phone', 'Email', 'Future plans', 'Status', 'Signed up', 'Joined', 'Band given', 'Given by'];
+  const label = (id) => (content.plans.find((p) => p.id === id) || {}).label || id;
+  const lines = (await signups.all()).map((p) => [p.code, p.name, p.phone, p.email, label(p.plan),
+    p.confirmed_at ? 'Band given' : p.joined_at ? 'Joined' : 'Not finished', p.created_at, p.joined_at, p.confirmed_at, p.confirmed_name]);
+  res.attachment(`ssei-umang-${new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })}.csv`);
+  res.type('text/csv').send(`\uFEFF${[head, ...lines].map((l) => l.map(csvCell).join(',')).join('\r\n')}`);
 }));
 
 module.exports = router;

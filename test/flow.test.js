@@ -1,28 +1,39 @@
 'use strict';
-// End-to-end over HTTP against a real Postgres (see src/scripts/test.js).
+// The Umang flow end to end over HTTP against a real Postgres (see src/scripts/test.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const crypto = require('node:crypto');
 const request = require('supertest');
 const bcrypt = require('bcryptjs');
 const { pool, query } = require('../src/db/pool');
 const { migrate } = require('../src/db/migrate');
 const { createApp } = require('../src/app');
 const repos = require('../src/repos');
+const config = require('../src/config');
+const { signups } = require('../src/umang');
 const { phone } = require('../src/lib/validate');
-const { publicName } = require('../src/lib/http');
 
 let app;
 let staff;
-let game;
-const person = (over = {}) => ({ name: 'Aarav Shah', phone: '98765 43210', email: 'Aarav@Example.com', role: 'student', ...over });
+let n = 0;
+const PAST = '2020-01-01T00:00:00.000Z';
+const FUTURE = '2099-01-01T00:00:00.000Z';
+const person = (over = {}) => { n += 1; return { name: 'Aarav Shah', phone: `98${String(n).padStart(8, '0')}`, email: `P${n}@Example.com`, plan: 'mba', ...over }; };
+const post = (body) => request(app).post('/api/register').send(body);
 const register = async (over) => {
-  const r = await request(app).post('/api/register').send(person(over));
+  const r = await post(person(over));
   assert.equal(r.status, 201, JSON.stringify(r.body));
-  return repos.players.byToken(r.body.url.split('/').pop());
+  return signups.byToken(r.body.url.split('/').pop());
 };
+const pass = async (p) => (await request(app).get(`/api/pass/${p.token}`)).body;
+const follow = (p, account, done) => request(app).post(`/api/pass/${p.token}/follow`).send({ account, done });
+const join = (p) => request(app).post(`/api/pass/${p.token}/join`).send({});
+const finish = async (p) => { await follow(p, 'financelab'); await follow(p, 'ssei'); return (await join(p)).body; };
 const admin = (method, url, body) => staff[method](`/admin/api${url}`).set('X-Utsav-Admin', '1').send(body);
-const play = (p, score, over = {}) => admin('post', '/plays', { requestId: crypto.randomUUID(), playerId: p.id, gameId: game.id, score, ...over });
+const set = async (over) => {
+  const r = await admin('put', '/settings', { askPlan: true, showContest: true, phase: 'auto', opensAt: FUTURE, ...over });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  return r.body;
+};
 
 test.before(async () => {
   await query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
@@ -31,9 +42,8 @@ test.before(async () => {
   app = createApp();
   staff = request.agent(app);
   assert.equal((await admin('post', '/login', { username: 'Kavya', password: 'stall-password' })).status, 200);
-  assert.equal((await admin('post', '/games', { name: 'Stack it', description: 'd', afterText: 'Secret course', maxScore: 50, position: 1, active: true })).status, 200);
-  [game] = await repos.games.all();
 });
+test.beforeEach(() => set());
 test.after(() => pool.end());
 
 test('phone numbers: keeps real numbers that start with 91', () => {
@@ -41,138 +51,169 @@ test('phone numbers: keeps real numbers that start with 91', () => {
   assert.equal(phone('+91 98765-43210'), '9876543210');
   assert.equal(phone('098765 43210'), '9876543210');
   assert.equal(phone('12345'), null);
-  assert.equal(phone('5876543210'), null);
 });
 
-test('public names hide the surname', () => {
-  assert.equal(publicName('Aarav Kumar Shah'), 'Aarav S.');
-  assert.equal(publicName('Aarav'), 'Aarav');
+test('a new database waits until 29 December, India time, and asks about plans', async () => {
+  const r = await query(`SELECT column_name, column_default FROM information_schema.columns WHERE table_name = 'settings' AND column_name IN ('opens_at', 'phase', 'ask_plan')`);
+  const d = Object.fromEntries(r.rows.map((x) => [x.column_name, x.column_default]));
+  assert.equal(new Date((await query(`SELECT ${d.opens_at} AS t`)).rows[0].t).toISOString(), '2026-12-28T18:30:00.000Z');
+  assert.match(d.phase, /auto/);
+  assert.equal(d.ask_plan, 'true');
 });
 
-test('bad details are explained field by field', async () => {
-  const r = await request(app).post('/api/register').send({ name: ' ', phone: '123', email: 'nope' });
+test('bad details are explained field by field; student or parent is gone', async () => {
+  const r = await post({ name: ' ', phone: '123', email: 'nope', plan: '' });
   assert.equal(r.status, 422);
-  assert.deepEqual(Object.keys(r.body.errors).sort(), ['email', 'name', 'phone', 'role']);
+  assert.deepEqual(Object.keys(r.body.errors).sort(), ['email', 'name', 'phone', 'plan']);
+  const page = (await request(app).get('/')).text;
+  assert.ok(!/parent/i.test(page) && !page.includes('<select'));
 });
 
-test('filling the form twice returns the same code; a parent on the same phone gets another', async () => {
-  const a = await register();
-  const b = await register({ name: 'aarav  shah', phone: '+919876543210' });
-  const parent = await register({ name: 'Meera Shah', role: 'parent' });
-  assert.match(a.code, /^\d{4}$/);
-  assert.equal(b.id, a.id);
-  assert.notEqual(parent.code, a.code);
+test('the future plans question can be turned off', async () => {
+  assert.ok((await request(app).get('/')).text.includes('name="plan"'));
+  await set({ askPlan: false });
+  assert.ok(!(await request(app).get('/')).text.includes('name="plan"'));
+  assert.equal((await register({ plan: undefined })).plan, null);
+  assert.equal((await register({ plan: 'job' })).plan, 'job', 'a form opened before the switch still saves its answer');
 });
 
-test('100 people registering at once all get different codes', async () => {
-  const all = await Promise.all(Array.from({ length: 100 }, (_, i) => register({ name: `Rush ${i}`, email: `rush${i}@example.com` })));
+test('waitlist: both Instagram ticks come first, and the code never reaches the phone', async () => {
+  const p = await register();
+  assert.equal((await pass(p)).step, 'follow');
+  assert.equal((await join(p)).body.step, 'follow', 'no skipping');
+  await follow(p, 'financelab');
+  await follow(p, 'financelab');
+  assert.equal((await join(p)).body.step, 'follow', 'the same one twice is not both');
+  assert.equal((await follow(p, 'someone-else')).status, 422);
+  await follow(p, 'ssei');
+  await follow(p, 'ssei', false);
+  assert.equal((await join(p)).body.step, 'follow', 'unticking counts');
+  await follow(p, 'ssei');
+  const s = (await join(p)).body;
+  assert.deepEqual([s.step, s.code], ['waitlist', null]);
+  assert.ok(!(await request(app).get(`/p/${p.token}`)).text.includes(p.code), 'not in the page source either');
+});
+
+test('codes open on the set date, by hand, or not at all; only for people who finished', async () => {
+  const [done, half] = [await register(), await register()];
+  await finish(done);
+  await follow(half, 'ssei');
+  await set({ opensAt: PAST });
+  assert.deepEqual([(await pass(done)).step, (await pass(done)).code], ['code', done.code]);
+  assert.deepEqual([(await pass(half)).step, (await pass(half)).code], ['follow', null]);
+  await set({ opensAt: PAST, phase: 'waitlist' });
+  assert.equal((await pass(done)).code, null);
+  await set({ opensAt: FUTURE, phase: 'open' });
+  assert.equal((await pass(done)).code, done.code);
+  assert.ok((await request(app).get('/')).text.includes('Get your band code'));
+  assert.equal((await pass(half)).opensAt, null, 'no countdown once open');
+  await set();
+  assert.equal((await pass(half)).opensAt, FUTURE);
+});
+
+test('staff confirm a code once; the phone shows it; undo works', async () => {
+  const p = await register();
+  const confirm = () => admin('post', `/people/${p.id}/confirm`, {});
+  await finish(p);
+  assert.equal((await confirm()).status, 409, 'not while it is still a waitlist');
+  await set({ phase: 'open' });
+  const both = await Promise.all([confirm(), confirm()]);
+  assert.deepEqual(both.map((r) => r.status).sort(), [200, 409], 'two staff at once: one band');
+  assert.match(both.find((r) => r.status === 409).body.error, /already used \(Kavya\)/);
+  assert.equal((await pass(p)).step, 'confirmed');
+  assert.equal((await admin('delete', `/people/${p.id}`)).status, 409, 'someone with a band cannot be removed and come back for another');
+  await admin('delete', `/people/${p.id}/confirm`);
+  assert.equal((await pass(p)).step, 'code');
+
+  const half = await register();
+  assert.equal((await admin('post', `/people/${half.id}/confirm`, {})).status, 409, 'unfinished sign-ups cannot be confirmed');
+});
+
+test('one code per phone number; signing up again brings you back', async () => {
+  const me = person();
+  const a = await post(me);
+  const b = await post({ ...me, name: 'aarav', phone: `+91${me.phone}`, email: me.email.toLowerCase() });
+  assert.equal(a.body.url, b.body.url);
+  assert.ok((await post({ ...me, email: 'other@example.com' })).body.errors.phone);
+  const cookie = a.headers['set-cookie'][0].split(';')[0];
+  assert.equal((await request(app).get('/').set('Cookie', cookie)).headers.location, a.body.url);
+  assert.equal((await request(app).get('/?new=1').set('Cookie', cookie)).status, 200);
+});
+
+test('100 people at once all get different codes, and the same person twice at once gets one', async () => {
+  const all = await Promise.all(Array.from({ length: 100 }, () => register()));
   assert.equal(new Set(all.map((p) => p.code)).size, 100);
+  const me = person();
+  const twice = await Promise.all([post(me), post(me), post(me)]);
+  assert.equal(new Set(twice.map((r) => r.body.url)).size, 1);
 });
 
-test('a live screen polling during a rush misses nobody', async () => {
+test('a live admin screen misses nobody', async () => {
   const seen = new Set();
   let rev = (await admin('get', '/changes')).body.rev;
   let done = false;
-  const poll = async () => {
-    const r = await admin('get', `/changes?rev=${rev}`);
-    if (r.status === 200) { r.body.players.forEach((p) => seen.add(p.id)); rev = r.body.rev; }
-  };
+  const poll = async () => { const r = (await admin('get', `/changes?rev=${rev}`)).body; r.people.forEach((p) => seen.add(p.id)); rev = r.rev; };
   const poller = (async () => { while (!done) await poll(); })();
-  const made = await Promise.all(Array.from({ length: 60 }, (_, i) => register({ name: `Live ${i}`, email: `live${i}@example.com` })));
+  const made = await Promise.all(Array.from({ length: 40 }, () => register()));
   done = true;
   await poller;
   await poll();
-  for (const p of made) assert.ok(seen.has(p.id), `missed player ${p.id}`);
-  assert.equal((await admin('get', `/changes?rev=${rev}`)).status, 204);
+  for (const p of made) assert.ok(seen.has(p.id), `missed ${p.id}`);
+  assert.deepEqual((await admin('get', `/changes?rev=${rev}`)).body.people, []);
 });
 
-test('score reaches the phone, unlocks courses, and ranks by the average of the games played', async () => {
-  const p = await register({ name: 'Zoya Khan', email: 'zoya@example.com' });
-  const rival = await register({ name: 'Rival One', email: 'rival@example.com' });
-  const before = (await request(app).get(`/api/pass/${p.token}`)).body;
-  assert.equal(before.courses, null);
-  assert.equal(JSON.stringify(before).includes('Secret course'), false, 'the course link must not leak before playing');
-
-  assert.equal((await play(p, 40)).status, 201); // 80 points
-  assert.equal((await play(rival, 45)).status, 201); // 90 points
-  const again = await play(p, 10);
-  assert.equal(again.status, 409, 'each game counts once');
-  assert.match(again.body.error, /already has a score/);
-  const after = (await request(app).get(`/api/pass/${p.token}?rev=${before.rev}`)).body;
-  assert.equal(after.plays.length, 1);
-  assert.equal(after.rank, 2);
-  assert.equal(after.courses.items.length, 5);
-  assert.deepEqual(after.leaders[1], { id: p.id, rank: 2, name: 'Zoya K.', points: 80, you: true });
-
-  // A second game: the score is the plain average, so a 60 pulls Zoya down to 70.
-  const other = await repos.games.create({ name: 'Second', description: '', afterText: '', maxScore: 100, position: 2, active: true });
-  assert.equal((await play(p, 60, { gameId: other.id })).status, 201);
-  const mine = await repos.leaderboard.forPlayer(p.id);
-  assert.deepEqual([mine.points, mine.games], [70, 2]);
-
-  const pub = JSON.stringify((await request(app).get('/api/leaderboard')).body);
-  assert.ok(!pub.includes('Khan') && !pub.includes('@'), 'no private details on the public board');
-});
-
-test('ties go to whoever scored first', async () => {
-  const a = await register({ name: 'Tie First', email: 't1@example.com' });
-  const b = await register({ name: 'Tie Second', email: 't2@example.com' });
-  await play(a, 48);
-  await play(b, 48);
-  assert.ok((await repos.leaderboard.forPlayer(a.id)).rank < (await repos.leaderboard.forPlayer(b.id)).rank);
-});
-
-test('retrying a save counts once; a score above the maximum is refused', async () => {
-  const p = await register({ name: 'Retry', email: 'retry@example.com' });
-  const requestId = crypto.randomUUID();
-  assert.equal((await play(p, 20, { requestId })).status, 201);
-  assert.equal((await play(p, 20, { requestId })).status, 200);
-  assert.equal((await play(p, 30, { requestId })).status, 409);
-  assert.equal((await play(p, 51)).status, 409);
-  assert.equal((await repos.plays.forPlayer(p.id)).length, 1);
-});
-
-test('deleting a score or a player takes them off the board and out of the feed', async () => {
-  const p = await register({ name: 'Oops', email: 'oops@example.com' });
-  await play(p, 50);
-  const feed = (await admin('get', '/changes')).body;
-  await admin('delete', `/plays/${feed.players.find((x) => x.id === p.id).plays[0].id}`);
-  assert.equal(await repos.leaderboard.forPlayer(p.id), null);
-  await play(p, 50);
-  await admin('delete', `/players/${p.id}`);
-  assert.equal(await repos.leaderboard.forPlayer(p.id), null);
-  const next = (await admin('get', `/changes?rev=${feed.rev}`)).body;
-  assert.equal(next.players.find((x) => x.id === p.id).removed, true);
+test('a removed person loses their page and can sign up again', async () => {
+  const me = person();
+  const p = await register(me);
+  await admin('delete', `/people/${p.id}`);
   assert.equal((await request(app).get(`/p/${p.token}`)).status, 404);
+  assert.notEqual((await register(me)).code, p.code);
 });
 
-test('a game\'s maximum is locked once it has scores; its text is not', async () => {
-  const g = { name: 'Stack it', description: 'new', afterText: 'Secret course', position: 1, active: true };
-  assert.equal((await admin('put', `/games/${game.id}`, { ...g, maxScore: 60 })).status, 409);
-  assert.equal((await admin('put', `/games/${game.id}`, { ...g, maxScore: 50 })).status, 200);
+test('career fair data and its Google Sheet feed are untouched by Umang sign-ups', async () => {
+  await query("INSERT INTO players (token, code, name, phone, email, role) VALUES ('old', '1234', 'Old Player', '9000000001', 'old@example.com', 'student')");
+  await register({ name: 'Umang Person' });
+  const feed = (await request(app).get('/api/sheet').set('Authorization', `Bearer ${config.SHEET_KEY}`)).body;
+  assert.deepEqual(feed.players.map((p) => p.Name), ['Old Player']);
 });
 
-test('the player code comes with the pass, and the pass links to the games', async () => {
-  const p = await register({ name: 'Picker', email: 'pick@example.com' });
-  assert.equal((await request(app).get(`/api/pass/${p.token}`)).body.code, p.code);
-  const page = (await request(app).get(`/p/${p.token}`)).text;
-  assert.ok(page.includes('href="/play/"'));
-  assert.equal((await query('SELECT consent FROM players WHERE id = $1', [p.id])).rows[0].consent, true);
+test('the story contest can be turned off', async () => {
+  const p = await register();
+  assert.equal((await pass(p)).contest, true);
+  await set({ showContest: false, phase: 'open' });
+  assert.equal((await pass(p)).contest, false);
+  assert.ok(!(await request(app).get('/')).text.includes('voucher'));
+});
+
+test('old career fair addresses lead to the Umang page', async () => {
+  for (const url of ['/play/', '/play/host', '/leaderboard']) assert.equal((await request(app).get(url)).headers.location, '/', url);
+});
+
+test('staff logins can come from ADMIN_USERS (hashes only)', async () => {
+  const users = require('../src/lib/admin-users');
+  await users.load(`dev|Dev|${await bcrypt.hash('another-password', 4)}`);
+  const login = (password) => request(app).post('/admin/api/login').set('X-Utsav-Admin', '1').send({ username: 'dev', password });
+  assert.equal((await login('another-password')).status, 200);
+  assert.equal((await login('wrong')).status, 401);
+  assert.throws(() => users.parse('dev|Dev|plain-password'));
+  // Kavya is not on that list: her login and her open session both stop.
+  assert.equal((await admin('get', '/changes')).status, 401);
+  await users.load(`kavya|Kavya|${await bcrypt.hash('stall-password', 4)}`);
+  assert.equal((await admin('post', '/login', { username: 'kavya', password: 'stall-password' })).status, 200);
 });
 
 test('staff area needs a login, and changes need the admin header', async () => {
   assert.equal((await request(app).get('/admin')).headers.location, '/admin/login');
   for (const url of ['/admin/api/changes', '/admin/export.csv']) assert.notEqual((await request(app).get(url)).status, 200);
-  assert.equal((await request(app).post('/admin/api/plays').set('X-Utsav-Admin', '1').send({})).status, 401);
-  assert.equal((await staff.post('/admin/api/games').send({ name: 'x', maxScore: 1 })).status, 403);
-  assert.equal((await request(app).post('/admin/api/login').set('X-Utsav-Admin', '1').send({ username: 'kavya', password: 'wrong' })).status, 401);
+  assert.equal((await request(app).put('/admin/api/settings').set('X-Utsav-Admin', '1').send({})).status, 401);
+  assert.equal((await staff.put('/admin/api/settings').send({})).status, 403);
+  assert.equal((await staff.get('/admin')).status, 200);
 });
 
 test('names can\'t inject HTML or spreadsheet formulas, and pages stay out of search', async () => {
-  const p = await register({ name: '=1+1"><script>x</script>', email: 'inject@example.com' });
+  const p = await register({ name: '=1+1"><script>x</script>' });
   const page = await request(app).get(`/p/${p.token}`);
   assert.ok(!page.text.includes('<script>x'));
   assert.equal(page.headers['x-robots-tag'], 'noindex, nofollow');
-  const csv = await staff.get('/admin/export.csv');
-  assert.ok(csv.text.includes('"\'=1+1""><script>'));
+  assert.ok((await staff.get('/admin/export.csv')).text.includes('"\'=1+1""><script>'));
 });

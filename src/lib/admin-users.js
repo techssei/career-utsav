@@ -16,7 +16,10 @@ function parse(text) {
 }
 
 async function load(text = process.env.ADMIN_USERS) {
-  for (const a of parse(text)) await repos.admins.upsert(a);
+  const list = parse(text);
+  for (const a of list) await repos.admins.upsert(a);
+  // The list is complete: a login taken off it (an earlier event's helper) stops working.
+  if (list.length) await repos.admins.keepOnly(list.map((a) => a.username));
 }
 
 module.exports = { parse, load };

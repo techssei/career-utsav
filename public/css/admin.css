@@ -19,7 +19,7 @@ body { background: #f3f6f8; font-size: 1rem; }
 .box { background: #fff; border: 1.5px solid var(--line); border-radius: 8px; padding: 1.2rem; }
 .box + .box { margin-top: 1rem; }
 .box h2 { font-size: 1.35rem; }
-input:not([type='checkbox']), select, textarea { width: 100%; min-height: 48px; padding: .5rem .75rem; border: 1.5px solid #8793ae; border-radius: 6px; background: #fff; }
+input:not([type='checkbox'], [type='radio']), select, textarea { width: 100%; min-height: 48px; padding: .5rem .75rem; border: 1.5px solid #8793ae; border-radius: 6px; background: #fff; }
 .find label { font-weight: 600; display: block; margin-bottom: .3rem; }
 .find input { font-size: 1.6rem; min-height: 60px; font-weight: 600; }
 .find input::placeholder { font-size: 1.05rem; font-weight: 400; color: var(--ink-2); }
@@ -27,10 +27,6 @@ input:not([type='checkbox']), select, textarea { width: 100%; min-height: 48px; 
 .player-head { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
 .player-head h2 { overflow-wrap: anywhere; }
 .player-head .code { font: 400 2rem/1 var(--display); font-variant-numeric: lining-nums; color: var(--wrap); }
-.score-form { display: grid; gap: .8rem; margin: 1rem 0; }
-.score-form label { font-weight: 600; display: grid; gap: .3rem; }
-.score-form #score { font-size: 1.6rem; min-height: 60px; font-weight: 700; }
-.plays li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-top: 1.5px solid var(--line); padding: .55rem 0; }
 .danger { background: none; border: 0; padding: .5rem 0; min-height: 44px; color: var(--error); font-weight: 600; cursor: pointer; white-space: nowrap; }
 .filters { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .8rem; }
 .filters p { margin-left: auto; }
@@ -42,28 +38,37 @@ td small { display: block; color: var(--ink-2); font-size: .9rem; overflow-wrap:
 tbody tr { cursor: pointer; }
 tbody tr:hover, tbody tr.open { background: var(--mist); }
 tbody tr.fresh { animation: fresh 4s ease-out; }
-@keyframes fresh { 0%, 40% { background: #fbeec6; } }
+@keyframes fresh { 0%, 40% { background: #fdeebf; } }
 td .open-player { background: none; border: 0; padding: 0; font-weight: 700; font-size: 1.15rem; cursor: pointer; font-variant-numeric: tabular-nums; }
 td .name { font-weight: 600; overflow-wrap: anywhere; }
 td.num { font-weight: 700; font-variant-numeric: tabular-nums; }
-.waiting { color: #8a5a00; font-weight: 600; }
 .empty { padding: 2rem 1rem; text-align: center; color: var(--ink-2); }
 .note { min-height: 1.5rem; font-weight: 600; color: var(--pine); }
 .note.bad { color: var(--error); }
-.game-row { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1.5px solid var(--line); }
-.game-row h3 { font-size: 1.1rem; }
-.game-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
-dialog { width: min(560px, 100% - 2rem); border: 0; border-radius: 8px; padding: 1.5rem; color: var(--ink); }
-dialog::backdrop { background: rgb(14 42 94 / .5); }
-dialog form { display: grid; gap: .9rem; }
-dialog label { font-weight: 600; display: grid; gap: .3rem; }
-dialog label small { font-weight: 400; color: var(--ink-2); }
-dialog .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; align-items: end; }
-dialog .check { display: flex; gap: .6rem; align-items: center; }
-dialog .check input { width: 1.2rem; height: 1.2rem; accent-color: var(--pine); }
-dialog .actions { display: flex; gap: 1.2rem; align-items: center; }
 .login { max-width: 400px; margin: 12vh auto 0; width: calc(100% - 2rem); }
 .login img { height: 56px; margin-bottom: 1rem; }
 .login h1 { font-size: 1.6rem; margin-bottom: 1.2rem; }
+#phase { margin-left: auto; align-self: center; font-weight: 600; padding: .3rem .9rem; border-radius: 20px; background: #fdeebf; }
+#phase.on { background: #d8ebe0; }
+.tabs { flex-wrap: wrap; }
+.verdict { margin: 1rem 0; padding: .8rem 1rem; border-radius: 8px; font-weight: 600; }
+.verdict--ready { background: #d8ebe0; }
+.verdict--wait { background: #fdeebf; }
+.verdict--used { background: var(--crimson); color: #fff; }
+.alert { background: var(--crimson); color: #fff; font-weight: 600; margin-bottom: 1rem; }
+.alert .link { color: #fff; }
+.box.alert + .box { margin-top: 1rem; }
+.status { font-weight: 600; white-space: nowrap; }
+.status--confirmed { color: var(--blue); }
+.status--joined { color: var(--green); }
+.status--unfinished { color: var(--ink-2); }
+.settings { max-width: 640px; margin-bottom: 3rem; }
+.settings fieldset { border: 0; padding: 0; margin: 0 0 1.8rem; }
+.settings legend { font: 400 1.35rem/1.2 var(--display); padding: 0; margin-bottom: .6rem; }
+.choice { display: flex; gap: .8rem; padding: .6rem 0; cursor: pointer; }
+.choice input { flex: none; width: 1.3rem; height: 1.3rem; margin: .15rem 0 0; accent-color: var(--green); }
+.choice b, .choice small { display: block; }
+.choice small { font-size: 1rem; color: var(--ink-2); }
+.when { display: grid; gap: .3rem; margin: 0 0 .6rem 2.1rem; max-width: 280px; }
 @media (max-width: 560px) { .hide-small { display: none; } }
-@media (prefers-reduced-motion: reduce) { tbody tr.fresh { animation: none; background: #fbeec6; } }
+@media (prefers-reduced-motion: reduce) { tbody tr.fresh { animation: none; background: #fdeebf; } }

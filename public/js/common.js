@@ -16,17 +16,24 @@ export const $ = (sel) => document.querySelector(sel);
 
 /** JSON request. Never throws: { ok, status, data }. status 0 means no connection. */
 export async function send(method, url, body) {
+  // Not AbortSignal.timeout: iPhones on iOS 15 and older Androids don't have it.
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 15000);
   try {
     const res = await fetch(url, {
       method,
       headers: { 'X-Utsav-Admin': '1', ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(15000)
+      signal: stop.signal
     });
     const data = res.status === 204 ? null : await res.json().catch(() => ({}));
+    // The host's own error pages aren't JSON.
+    if (!res.ok && !data.error && !data.errors) data.error = 'The site is busy. Wait a few seconds and try again.';
     return { ok: res.ok, status: res.status, data };
   } catch {
     return { ok: false, status: 0, data: { error: 'No connection. Check the internet and try again.' } };
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -59,13 +66,3 @@ export function live(url, every, { rev = 0, onData, onStatus = () => {} }) {
   if (rev === 0) tick(); else timer = setTimeout(tick, every);
   return tick;
 }
-
-export const points = (n) => `${n} ${n === 1 ? 'point' : 'points'}`;
-
-export function ordinal(n) {
-  const t = n % 100;
-  return n + (t > 10 && t < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
-}
-
-export const boardRows = (leaders) => leaders.map((l) => h('li', { class: l.you ? 'you' : null, 'data-key': l.id },
-  h('b', {}, String(l.rank)), h('span', {}, l.you ? `${l.name} (you)` : l.name), h('span', { class: 'score' }, points(l.points))));

@@ -5,3 +5,4 @@ node_modules/
 .devdata/
 .vercel/
 .netlify/
+*.local.txt

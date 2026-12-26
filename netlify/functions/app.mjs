@@ -1,6 +1,6 @@
 // Netlify entry: the whole site runs as this one function (see netlify.toml). Static files in
 // public/ are served by Netlify directly. On a cold start the database is brought up to date
-// (migrations, then the six games), so a deploy needs no separate step.
+// (migrations and staff logins), so a deploy needs no separate step.
 //
 // This is a modern (v2) function: only these receive NETLIFY_DB_URL from Netlify Database at
 // run time, and Netlify gives out production database credentials no other way. The Express app
@@ -32,7 +32,6 @@ function load() {
 function prepare() {
   ready = ready || (async () => {
     await require('../../src/db/migrate').migrate({ quiet: true });
-    await require('../../src/games').seed();
     await require('../../src/lib/admin-users').load(); // staff logins from ADMIN_USERS, if set
   })().catch((e) => { ready = null; throw e; }); // try again on the next request
   return ready;

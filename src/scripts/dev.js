@@ -1,6 +1,6 @@
 'use strict';
-// `npm run dev`: local database, a .env with fresh secrets, a demo admin and the six games,
-// then the site. The server restarts itself whenever a file in src/ changes, so the
+// `npm run dev`: local database, a .env with fresh secrets, a demo admin, then the site.
+// The server restarts itself whenever a file in src/ changes, so the
 // pages and the server can never be on different versions. Development only.
 const fs = require('fs');
 const net = require('net');
@@ -29,7 +29,6 @@ async function main() {
   }
   process.env.DATABASE_URL = url; // never a remote database, whatever .env says
   process.env.DATABASE_SSL = 'false';
-  process.env.HOST_PIN = process.env.HOST_PIN || '1234'; // the stall host console, this laptop only
 
   const config = require('../config');
   if (await inUse(config.PORT)) {
@@ -37,7 +36,6 @@ async function main() {
     return stop(1);
   }
   await require('../db/migrate').migrate({ quiet: true });
-  await require('../games').seed();
   const repos = require('../repos');
   if (!(await repos.admins.byUsername('demo'))) {
     await repos.admins.upsert({ username: 'demo', name: 'Demo admin', passwordHash: await require('bcryptjs').hash('utsav-local-demo', 12) });
@@ -45,9 +43,6 @@ async function main() {
   await require('../db/pool').pool.end();
   console.log(`
   Page:         http://localhost:${config.PORT}
-  Games:        http://localhost:${config.PORT}/play/
-  TV:           http://localhost:${config.PORT}/play/tv   (or /leaderboard)
-  Host console: http://localhost:${config.PORT}/play/host   (PIN ${process.env.HOST_PIN})
   Admin:        http://localhost:${config.PORT}/admin   (demo / utsav-local-demo, this laptop only)
   Ctrl+C to stop.
 `);

@@ -50,7 +50,10 @@ let feed;
 let script;
 const read = (key) => request(app).get('/api/sheet').set('Authorization', `Bearer ${key}`);
 const sync = async () => { feed = await read(config.SHEET_KEY); script.sync(); };
-const join = (name, n) => repos.players.register({ name, phone: `98${String(n).padStart(8, '0')}`, email: `p${n}@example.com`, role: 'student' });
+// The career fair is over, so its rows are written straight into its tables.
+const one = async (sql, params) => (await query(sql, params)).rows[0];
+const join = (name, n) => one(`INSERT INTO players (token, code, name, phone, email, role) VALUES ($1, $2, $3, $4, $5, 'student') RETURNING *`,
+  [`token-${n}`, String(1000 + n), name, `98${String(n).padStart(8, '0')}`, `p${n}@example.com`]);
 const row = (name) => tabs.Players.table().find((r) => r.Name === name);
 
 test.before(async () => {
@@ -87,7 +90,7 @@ test('the feed needs the right key', async () => {
 
 test('players and scores reach the sheet, and automation columns stay with their row', async () => {
   const staff = await repos.admins.upsert({ username: 'kavya', name: 'Kavya', passwordHash: 'x' });
-  const game = await repos.games.create({ name: 'Stack it', description: '', afterText: '', maxScore: 50, position: 1, active: true });
+  const game = await one("INSERT INTO games (name, max_score) VALUES ('Stack it', 50) RETURNING id");
   const [asha, dev] = [await join('Asha', 1), await join('=1+1', 2)];
   for (let n = 3; n < 9; n++) await join(`P${n}`, n); // more than the blank sheet has room for
   await sync();
@@ -108,7 +111,8 @@ test('players and scores reach the sheet, and automation columns stay with their
   p.cells.find((r) => r[1] === 'Asha')[3] = 'sent to Asha';
   p.cells = [p.cells[0], ...p.cells.slice(1, 9).reverse(), ...p.cells.slice(9)];
 
-  const score = (player, n) => repos.plays.record({ requestId: crypto.randomUUID(), playerId: player.id, gameId: game.id, score: n, adminId: staff.id });
+  const score = (player, n) => one('INSERT INTO plays (request_id, player_id, game_id, score, points, recorded_by) VALUES ($1, $2, $3, $4::numeric, $4::numeric * 2, $5) RETURNING id',
+    [crypto.randomUUID(), player.id, game.id, n, staff.id]);
   await score(asha, 40);
   const wrong = await score(dev, 50);
   await join('Late', 99);
@@ -118,8 +122,8 @@ test('players and scores reach the sheet, and automation columns stay with their
   assert.equal(p.cells.findIndex((r) => r[1] === 'Late'), 9, 'follows straight on, not below the checkboxes');
   assert.equal(p.table().filter((r) => r.ID).length, 9, 'no duplicates');
 
-  await repos.plays.void(wrong.id, staff.id);
-  await repos.players.remove(dev.id);
+  await query('UPDATE plays SET voided_at = now() WHERE id = $1', [wrong.id]);
+  await query('UPDATE players SET removed_at = now() WHERE id = $1', [dev.id]);
   await sync();
   assert.equal(row('=1+1').Status, 'Removed');
   assert.equal(row('Asha').Rank, 1);

@@ -15,12 +15,6 @@ const schema = z.object({
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET must be at least 32 characters'),
   // Lets the Google Sheet read players and scores. The feed is off without it.
   SHEET_KEY: z.string().optional().refine((v) => !v || v.length >= 32, 'SHEET_KEY must be at least 32 characters'),
-  // PIN for the stall host console (/play/host). The console is off without it, or if it is
-  // shorter than 8 characters: it unlocks every player's phone and email.
-  HOST_PIN: z.string().optional().transform((v) => {
-    if (v && v.length < 8) console.error('HOST_PIN is shorter than 8 characters, so the host console is off. Use 12+ random characters.');
-    return v && v.length >= 8 ? v : undefined;
-  }),
   TRUST_PROXY: z.string().default('loopback')
 });
 

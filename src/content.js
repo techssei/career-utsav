@@ -1,34 +1,58 @@
 'use strict';
 // The copy on the public pages. Edit here; the pages pick it up.
-// The games live in src/games/data (names and descriptions can be edited in the admin).
 module.exports = {
-  event: 'Career Utsav',
+  event: 'SSEI at Umang 2026',
   hero: {
-    title: 'Your Secret Santa left you six games to play.',
-    lead: 'Fill in your gift tag and Santa brings your player code. Play on your phone, against a friend, or at the SSEI stall.'
+    title: ['The last night belongs to', 'Darshan Raval.'],
+    lead: {
+      waitlist: 'Umang 2026 closes with his concert on 29 December. Join the SSEI waitlist now, and your band code will be waiting for you that day.',
+      open: 'Umang 2026 closes with his concert on 29 December. Sign up, get your code, and show it at the SSEI stall for your band.'
+    }
   },
+  ribbon: ['Umang 2026', 'Darshan Raval live', '29 December', 'Get your SSEI band'],
   form: {
-    title: 'Your gift tag',
-    button: 'Get my player code',
-    consent: 'By continuing, you agree that SSEI may contact you by phone, WhatsApp or email about your score and our courses.'
+    title: { waitlist: 'Join the waitlist', open: 'Get your band code' },
+    button: 'Next',
+    plan: 'What are you planning to do next?',
+    consent: 'By continuing, you agree that SSEI may contact you by phone, WhatsApp or email about Umang and our courses.'
   },
-  steps: [
-    { title: 'Get your player code', text: 'Santa brings it as soon as you fill in your gift tag.' },
-    { title: 'Play the games', text: 'Six quick games, two minutes each: on your phone, against a friend, or at our table. Each game counts once.' },
-    { title: 'Climb the leaderboard', text: 'Your score is the average of the games you play, out of 100. Watch it live on the big screen.' }
+  // The answers to the future plans question. `id` is what gets saved: don't change one once people have signed up.
+  plans: [
+    { id: 'certification', label: 'Professional certification' },
+    { id: 'job', label: 'Get a job' },
+    { id: 'mba', label: 'MBA' },
+    { id: 'masters', label: 'Another master\'s degree' },
+    { id: 'business', label: 'Start a business' },
+    { id: 'unsure', label: 'Not sure yet' }
   ],
-  about: 'SSEI (Sanjay Saraf Educational Institute) teaches finance and accounting: CA, CFA, FRM, ACCA and practical finance.',
-  phone: { label: '+91 92309 72087', href: 'tel:+919230972087' },
-  // Sent to the phone only after the player has at least one score.
-  courses: {
-    title: 'Where this could take you',
-    lead: 'Enjoyed that? These are some of the careers behind our games. Ask anyone at the stall, or read more here.',
-    items: [
-      { name: 'CA', text: 'Chartered Accountancy: accounts, audit and tax.', url: 'https://ca.ssei.co.in' },
-      { name: 'CFA', text: 'Investing, research and portfolio management.', url: 'https://ssei.co.in/cfa' },
-      { name: 'FRM', text: 'Measuring and managing financial risk.', url: 'https://ssei.co.in/frm' },
-      { name: 'ACCA', text: 'A global accounting qualification.', url: 'https://acca.ssei.co.in' },
-      { name: 'Practical finance', text: 'Financial modelling and valuation, hands on.', url: 'https://fm.ssei.co.in' }
+  // Both have to be ticked before the waitlist or the code. `id` is what gets saved.
+  follow: [
+    { id: 'financelab', handle: '@financelab.ssei', name: 'Finance Lab by SSEI', url: 'https://www.instagram.com/financelab.ssei/' },
+    { id: 'ssei', handle: '@sseieducation', name: 'SSEI', url: 'https://www.instagram.com/sseieducation/' }
+  ],
+  // The end card, shown once staff have confirmed the code. Can be turned off in the admin.
+  contest: {
+    title: 'Win a ₹500 Amazon voucher',
+    lead: 'Three lucky winners get one each. To enter:',
+    before: 'Get your band on 29 December.',
+    steps: ['Put your band on.', 'Post an Instagram story with the band in it.', 'Tag @sseieducation or @financelab.ssei. You can tag both.'],
+    tip: 'Keep your account public, or we can\'t see your story.',
+    fine: 'This contest is run by SSEI. Instagram and Amazon don\'t sponsor or run it.'
+  },
+  steps: {
+    waitlist: [
+      { title: 'Join the waitlist', text: 'Your name, phone number and email.' },
+      { title: 'Follow us on Instagram', text: 'Finance Lab and SSEI, one tap each.' },
+      { title: 'Come back on 29 December', text: 'Open this page again and your code is here.' },
+      { title: 'Get your band', text: 'Show the code at the SSEI stall. Our team enters it and hands you your band.' }
+    ],
+    open: [
+      { title: 'Sign up', text: 'Your name, phone number and email.' },
+      { title: 'Follow us on Instagram', text: 'Finance Lab and SSEI, one tap each.' },
+      { title: 'Show your code', text: 'Our team at the SSEI stall enters it.' },
+      { title: 'Get your band', text: 'Put it on, and you\'re ready for the last night.' }
     ]
-  }
+  },
+  about: 'SSEI (Sanjay Saraf Educational Institute) teaches finance and accounting: CA, CFA, FRM, ACCA and practical finance.',
+  phone: { label: '+91 92309 72087', href: 'tel:+919230972087' }
 };
