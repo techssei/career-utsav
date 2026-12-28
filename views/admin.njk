@@ -64,6 +64,7 @@
     <fieldset>
       <legend>Sign-up form</legend>
       <label class="choice"><input type="checkbox" name="askPlan"><span><b>Ask about future plans</b><small>"{{ content.form.plan }}" Answers already given are kept if you turn this off.</small></span></label>
+      <label class="choice"><input type="checkbox" name="askOtp"{% if not otpReady %} disabled{% endif %}><span><b>Check phone numbers with an OTP</b><small>{% if otpReady %}By {{ ('SMS (Exotel)' + (', with WhatsApp as the backup' if otpBackup else '')) if otpChannel == 'sms' else 'WhatsApp (Gupshup)' }}. New sign-ups only. Turn this off if OTPs stop arriving.{% else %}Needs the Exotel (SMS) or Gupshup (WhatsApp) details on the server first.{% endif %}</small></span></label>
     </fieldset>
     <fieldset>
       <legend>After the band is given</legend>

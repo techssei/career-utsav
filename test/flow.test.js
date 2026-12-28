@@ -75,12 +75,18 @@ test('the future plans question can be turned off', async () => {
   assert.ok(!(await request(app).get('/')).text.includes('name="plan"'));
   assert.equal((await register({ plan: undefined })).plan, null);
   assert.equal((await register({ plan: 'job' })).plan, 'job', 'a form opened before the switch still saves its answer');
+  await set();
+  const offered = [...(await request(app).get('/')).text.matchAll(/name="plan" value="(\w+)"/g)].map((m) => m[1]);
+  assert.equal(offered.length, 4);
+  for (const plan of offered) assert.equal((await register({ plan })).plan, plan, 'every choice on the page can be saved');
 });
 
 test('waitlist: both Instagram ticks come first, and the code never reaches the phone', async () => {
   const p = await register();
   assert.equal((await pass(p)).step, 'follow');
   assert.equal((await join(p)).body.step, 'follow', 'no skipping');
+  const links = [...(await request(app).get(`/p/${p.token}`)).text.matchAll(/data-account="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(links, ['financelab', 'ssei'], 'the page sends the names the server knows');
   await follow(p, 'financelab');
   await follow(p, 'financelab');
   assert.equal((await join(p)).body.step, 'follow', 'the same one twice is not both');
@@ -105,7 +111,6 @@ test('codes open on the set date, by hand, or not at all; only for people who fi
   assert.equal((await pass(done)).code, null);
   await set({ opensAt: FUTURE, phase: 'open' });
   assert.equal((await pass(done)).code, done.code);
-  assert.ok((await request(app).get('/')).text.includes('Get your band code'));
   assert.equal((await pass(half)).opensAt, null, 'no countdown once open');
   await set();
   assert.equal((await pass(half)).opensAt, FUTURE);
@@ -170,11 +175,14 @@ test('a removed person loses their page and can sign up again', async () => {
   assert.notEqual((await register(me)).code, p.code);
 });
 
-test('career fair data and its Google Sheet feed are untouched by Umang sign-ups', async () => {
+test('the Google Sheet feed keeps career fair players and Umang sign-ups apart', async () => {
   await query("INSERT INTO players (token, code, name, phone, email, role) VALUES ('old', '1234', 'Old Player', '9000000001', 'old@example.com', 'student')");
-  await register({ name: 'Umang Person' });
+  const p = await register({ name: 'Umang Person' });
   const feed = (await request(app).get('/api/sheet').set('Authorization', `Bearer ${config.SHEET_KEY}`)).body;
-  assert.deepEqual(feed.players.map((p) => p.Name), ['Old Player']);
+  assert.deepEqual(feed.players.map((x) => x.Name), ['Old Player']);
+  const mine = feed.umang.find((x) => x.Name === 'Umang Person');
+  assert.equal(mine['Future plans'], 'MBA');
+  assert.ok(!Object.values(mine).includes(p.code) && !JSON.stringify(feed.umang).includes(p.token), 'no band code or private link in the sheet');
 });
 
 test('the story contest can be turned off', async () => {

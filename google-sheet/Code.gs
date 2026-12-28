@@ -1,11 +1,11 @@
 /**
- * Copies Career Utsav players and scores from the site into this sheet, once a minute.
+ * Copies Career Utsav players and scores, and the Umang sign-ups, from the site into this sheet, once a minute.
  * One way only: nothing typed here goes back to the site.
  *
  * Set up: Extensions > Apps Script, paste this file, save, reload the sheet, then use the
  * "Career Utsav" menu > Connect to the site.
  *
- * Add your own columns anywhere on either tab; they are never touched. Sorting and filtering
+ * Add your own columns anywhere on these tabs; they are never touched. Sorting and filtering
  * are fine. Don't rename the headings below or edit the ID column: rows are matched by ID.
  */
 var TABS = {
@@ -19,9 +19,14 @@ var TABS = {
     key: 'scores',
     columns: ['Time', 'Code', 'Name', 'Game', 'Where', 'Result', 'Opponent code', 'Seconds', 'Score', 'Out of', 'Points',
       'Entered by', 'Status', 'ID']
+  },
+  Umang: {
+    key: 'umang',
+    columns: ['Name', 'Phone', 'Email', 'Future plans', 'Status', 'Phone checked by OTP', 'Signed up', 'Joined', 'Band given',
+      'Given by', 'ID']
   }
 };
-var DATES = ['Registered', 'Last played', 'Time'];
+var DATES = ['Registered', 'Last played', 'Time', 'Signed up', 'Joined', 'Band given'];
 var NUMBERS = ['Games played', 'Average', 'Rank', 'Score', 'Out of', 'Points', 'Seconds', 'Score: Brands', 'Score: Crisis',
   'Score: Price Tags', 'Score: Too Good', 'Score: Emojis', 'Score: Rocket'];
 
@@ -50,7 +55,7 @@ function connect() {
   sync(); // stops here with a message if the address or key is wrong
   removeTriggers();
   ScriptApp.newTrigger('sync').timeBased().everyMinutes(1).create();
-  ui.alert('Connected. The Players and Scores tabs now update every minute.');
+  ui.alert('Connected. The Players, Scores and Umang tabs now update every minute.');
 }
 
 function disconnect() {
@@ -98,7 +103,10 @@ function sync() {
     var data = JSON.parse(res.getContentText());
     data.players.forEach(function (p) { p['Results page'] = props.getProperty('SITE') + '/p/' + p.ID; });
     var book = SpreadsheetApp.getActive();
-    Object.keys(TABS).forEach(function (name) { writeTab(book, name, TABS[name].columns, data[TABS[name].key]); });
+    Object.keys(TABS).forEach(function (name) {
+      var records = data[TABS[name].key];
+      if (records) writeTab(book, name, TABS[name].columns, records); // an older site doesn't send every tab
+    });
     SpreadsheetApp.flush();
   } finally {
     lock.releaseLock();

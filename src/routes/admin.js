@@ -10,6 +10,7 @@ const config = require('../config');
 const repos = require('../repos');
 const content = require('../content');
 const { settings, signups } = require('../umang');
+const otp = require('../otp');
 const v = require('../lib/validate');
 const { pool } = require('../db/pool');
 const { wrap, revParam } = require('../lib/http');
@@ -49,7 +50,7 @@ router.get('/login', (req, res) => (req.admin ? res.redirect('/admin') : res.ren
 router.post('/api/login', loginLimiter, wrap(async (req, res) => {
   const name = String(req.body.username || '').trim().toLowerCase().slice(0, 60);
   const keys = [`admin-fail:${req.ip}|${name}`, `admin-fail:${req.ip}`];
-  if ((await limit.over(keys[0], 10, 900)) || (await limit.over(keys[1], 300, 900))) {
+  if ((await limit.over(keys[0], 10, 900)) || (await limit.over(keys[1], 50, 900))) {
     return res.status(429).json({ error: 'Too many attempts. Wait 15 minutes and try again.' });
   }
   const user = await repos.admins.byUsername(name);
@@ -70,7 +71,7 @@ router.use((req, res, next) => {
   res.redirect('/admin/login');
 });
 
-router.get('/', (req, res) => res.render('admin.njk', { admin: req.admin }));
+router.get('/', (req, res) => res.render('admin.njk', { admin: req.admin, otpReady: otp.configured, otpChannel: otp.channel, otpBackup: otp.backup }));
 
 // The live feed. Send the last revision seen; get back only what changed since. Settings always
 // come along: codes can open by the clock, which changes no row.
@@ -115,10 +116,13 @@ function csvCell(x) {
   return `"${s.replace(/"/g, '""')}"`;
 }
 router.get('/export.csv', wrap(async (_req, res) => {
-  const head = ['Code', 'Name', 'Phone', 'Email', 'Future plans', 'Status', 'Signed up', 'Joined', 'Band given', 'Given by'];
+  const head = ['Code', 'Name', 'Phone', 'Email', 'Future plans', 'Status', 'Signed up', 'Joined', 'Band given', 'Given by', 'Phone checked by OTP',
+    'UTM source', 'UTM medium', 'UTM campaign'];
   const label = (id) => (content.plans.find((p) => p.id === id) || {}).label || id;
+  // Sign-ups from before UTM tracking have no UTM values: those cells stay blank.
   const lines = (await signups.all()).map((p) => [p.code, p.name, p.phone, p.email, label(p.plan),
-    p.confirmed_at ? 'Band given' : p.joined_at ? 'Joined' : 'Not finished', p.created_at, p.joined_at, p.confirmed_at, p.confirmed_name]);
+    p.confirmed_at ? 'Band given' : p.joined_at ? 'Joined' : 'Not finished', p.created_at, p.joined_at, p.confirmed_at, p.confirmed_name, p.phone_verified_at ? 'Yes' : 'No',
+    p.utm_source, p.utm_medium, p.utm_campaign]);
   res.attachment(`ssei-umang-${new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })}.csv`);
   res.type('text/csv').send(`\uFEFF${[head, ...lines].map((l) => l.map(csvCell).join(',')).join('\r\n')}`);
 }));

@@ -131,3 +131,42 @@ test('players and scores reach the sheet, and automation columns stay with their
     [['Asha', 40, 50, 80, 'Table', 'Kavya', 'Counted'], ['=1+1', 50, 50, 100, 'Table', 'Kavya', 'Removed']]);
   assert.ok((await query('SELECT sheet_read_at FROM settings')).rows[0].sheet_read_at, 'the host console can see when the Sheet last read'); 
 });
+
+test('Umang sign-ups reach their own tab and stay up to date', async () => {
+  const signUp = (name, n, plan) => one('INSERT INTO signups (token, code, name, phone, email, plan) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
+    [`umang-token-${n}`, String(7000 + n), name, `97${String(n).padStart(8, '0')}`, `u${n}@example.com`, plan]);
+  const [riya, sam] = [await signUp('Riya', 1, 'certification'), await signUp('=1+1', 2, null)];
+  for (let n = 3; n < 9; n++) await signUp(`U${n}`, n, 'mba');
+  const find = (name) => tabs.Umang.table().find((r) => r.Name === name);
+  const players = tabs.Players.writes;
+  await sync();
+  assert.equal(tabs.Umang.table().length, 8);
+  assert.equal(tabs.Players.writes, players, 'the career fair tabs are not touched');
+  assert.deepEqual([find('Riya').Phone, find('Riya')['Future plans'], find('Riya').Status, find('Riya')['Phone checked by OTP'], find('Riya').Joined],
+    ['9700000001', 'Professional certification', 'Not finished', 'No', '']);
+  assert.ok(find('Riya')['Signed up'] instanceof Date);
+  assert.ok(find('=1+1'), 'a name that looks like a formula stays text');
+
+  // A column of their own, then a change on the site.
+  const u = tabs.Umang;
+  u.cols += 1;
+  u.cells.forEach((r, y) => r.splice(1, 0, y ? '' : 'Called'));
+  u.cells.find((r) => r[0] === 'Riya')[1] = 'yes';
+  const staff = await one("SELECT id FROM admins WHERE username = 'kavya'");
+  await query('UPDATE signups SET joined_at = now(), confirmed_at = now(), confirmed_by = $2, phone_verified_at = now() WHERE id = $1', [riya.id, staff.id]);
+  await query('UPDATE signups SET removed_at = now() WHERE id = $1', [sam.id]);
+  await sync();
+  assert.deepEqual([find('Riya').Called, find('Riya').Status, find('Riya')['Given by'], find('Riya')['Phone checked by OTP']], ['yes', 'Band given', 'Kavya', 'Yes']);
+  assert.ok(find('Riya')['Band given'] instanceof Date);
+  assert.equal(find('=1+1').Status, 'Removed');
+  const writes = u.writes;
+  await sync();
+  assert.equal(u.writes, writes, 'nothing changed, so nothing is written');
+  assert.equal(u.table().length, 8, 'no duplicates');
+
+  // The new script against the site as it was before this tab existed.
+  const { umang, ...old } = JSON.parse(feed.text);
+  feed = { status: 200, text: JSON.stringify(old) };
+  script.sync();
+  assert.equal(u.writes, writes);
+});

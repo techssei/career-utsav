@@ -86,7 +86,7 @@ function renderPerson() {
   const s = status(p);
   $('#p-name').textContent = p.name;
   $('#p-code').textContent = p.code;
-  $('#p-info').textContent = `${p.phone}, ${p.email}`;
+  $('#p-info').textContent = `${p.phone}${p.verifiedAt ? ' (checked by OTP)' : ''}, ${p.email}`;
   $('#p-plan').textContent = p.plan ? `Plans: ${PLANS[p.plan] || p.plan}` : '';
   const ready = s === 'joined' && settings?.open;
   const fresh = s === 'confirmed' && justConfirmed === p.id;
@@ -154,6 +154,7 @@ function renderSettings() {
   form.elements.opensAt.value = toField(settings.opensAt);
   form.elements.askPlan.checked = settings.askPlan;
   form.elements.showContest.checked = settings.showContest;
+  form.elements.askOtp.checked = settings.askOtp;
 }
 form.addEventListener('input', () => { settingsTouched = true; note('Not saved yet.', false, $('#settings-note')); });
 form.addEventListener('submit', async (e) => {
@@ -164,7 +165,7 @@ form.addEventListener('submit', async (e) => {
   const button = form.querySelector('[type=submit]');
   button.disabled = true;
   const r = await send('PUT', '/admin/api/settings', {
-    phase: f.phase.value, askPlan: f.askPlan.checked, showContest: f.showContest.checked, opensAt: new Date(`${f.opensAt.value}:00+05:30`).toISOString()
+    phase: f.phase.value, askPlan: f.askPlan.checked, showContest: f.showContest.checked, askOtp: f.askOtp.checked, opensAt: new Date(`${f.opensAt.value}:00+05:30`).toISOString()
   });
   button.disabled = false;
   if (!r.ok) { note(r.data.error || 'Not saved. Try again.', true, out); return; }
@@ -189,7 +190,7 @@ $('#sign-out').addEventListener('click', async () => { await send('POST', '/admi
 const check = live('/admin/api/changes', 2500, {
   onData(data, first) {
     const before = JSON.stringify(settings);
-    const chosen = (s) => s && JSON.stringify([s.phase, s.askPlan, s.showContest, s.opensAt]);
+    const chosen = (s) => s && JSON.stringify([s.phase, s.askPlan, s.showContest, s.askOtp, s.opensAt]);
     if (settingsTouched && settings && chosen(settings) !== chosen(data.settings)) {
       settingsTouched = false; // never save an old form over someone else's change
       note('Someone else just changed the settings. These are theirs now.', true, $('#settings-note'));

@@ -10,8 +10,20 @@ function phone(raw) {
   return /^[6-9]\d{9}$/.test(d) ? d : null;
 }
 
+/** A UTM value from the link: plain text, up to 100 characters, or null. Never fails a sign-up:
+ *  a broken link should still let the person sign up, just without tracking. */
+const utm = z.unknown().optional().transform((v) => {
+  if (typeof v !== 'string') return null;
+  // eslint-disable-next-line no-control-regex
+  const s = v.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+  return [...s].slice(0, 100).join('') || null;
+});
+
 const { plans } = require('../content');
 const signup = z.object({
+  utm_source: utm,
+  utm_medium: utm,
+  utm_campaign: utm,
   name: z.string('Enter your name.').transform((s) => s.replace(/\s+/g, ' ').trim())
     .pipe(z.string().min(2, 'Enter your name.').max(80, 'Use a shorter name (80 characters at most).')),
   phone: z.any().transform((value, ctx) => {
@@ -28,6 +40,7 @@ const signup = z.object({
 const eventSettings = z.object({
   askPlan: z.boolean(),
   showContest: z.boolean(),
+  askOtp: z.boolean().optional(), // missing from an admin page opened before this setting existed
   phase: z.enum(['auto', 'waitlist', 'open']),
   opensAt: z.iso.datetime('Choose the date and time codes open.')
 });

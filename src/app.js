@@ -31,22 +31,33 @@ function createApp() {
       res: (res) => ({ statusCode: res.statusCode })
     }
   }));
-  app.use(helmet({
-    contentSecurityPolicy: {
-      directives: {
-        defaultSrc: ["'self'"],
-        scriptSrc: ["'self'"],
-        styleSrc: ["'self'", 'https://fonts.googleapis.com'],
-        fontSrc: ["'self'", 'https://fonts.gstatic.com'],
-        imgSrc: ["'self'", 'data:'],
-        connectSrc: ["'self'"],
-        frameAncestors: ["'none'"],
-        formAction: ["'self'"],
-        upgradeInsecureRequests: config.isProd ? [] : null
-      }
-    },
-    referrerPolicy: { policy: 'same-origin' }
-  }));
+  const strict = {
+    defaultSrc: ["'self'"],
+    scriptSrc: ["'self'"],
+    styleSrc: ["'self'", 'https://fonts.googleapis.com'],
+    fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+    imgSrc: ["'self'", 'data:'],
+    connectSrc: ["'self'"],
+    frameAncestors: ["'none'"],
+    formAction: ["'self'"],
+    upgradeInsecureRequests: config.isProd ? [] : null
+  };
+  app.use(helmet({ contentSecurityPolicy: { directives: strict }, referrerPolicy: { policy: 'same-origin' } }));
+  // The public Umang pages also load Google Tag Manager and the Meta pixel (public/js/tracking.js). The GTM
+  // container (the website's, GTM-P26SHGQD) runs tags the marketing team adds there: Google Ads, Bing, LinkedIn,
+  // custom HTML. Those come from many hosts and run inline code, so these two pages allow any https source and
+  // inline scripts. They show nobody else's data. Everything else, the admin above all (it shows every phone
+  // number), keeps the strict policy: no inline scripts, nothing from other sites.
+  const tracking = helmet.contentSecurityPolicy({
+    directives: {
+      ...strict,
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https:'],
+      imgSrc: ["'self'", 'data:', 'https:'],
+      connectSrc: ["'self'", 'https:'],
+      frameSrc: ['https:']
+    }
+  });
+  app.get(['/', '/p/:token'], tracking);
   // Reached by QR code only: keep every page out of search results.
   app.use((_req, res, next) => { res.set('X-Robots-Tag', 'noindex, nofollow'); next(); });
 

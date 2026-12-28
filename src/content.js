@@ -16,14 +16,16 @@ module.exports = {
     plan: 'What are you planning to do next?',
     consent: 'By continuing, you agree that SSEI may contact you by phone, WhatsApp or email about Umang and our courses.'
   },
-  // The answers to the future plans question. `id` is what gets saved: don't change one once people have signed up.
+  // Names for the saved answers to the future plans question, for the admin and the download. The form's own
+  // wording and choices are in views/umang-home.njk. Don't change or remove an `id`: people have signed up with them.
   plans: [
     { id: 'certification', label: 'Professional certification' },
     { id: 'job', label: 'Get a job' },
     { id: 'mba', label: 'MBA' },
     { id: 'masters', label: 'Another master\'s degree' },
     { id: 'business', label: 'Start a business' },
-    { id: 'unsure', label: 'Not sure yet' }
+    { id: 'unsure', label: 'Not sure yet' },
+    { id: 'other', label: 'Something else' }
   ],
   // Both have to be ticked before the waitlist or the code. `id` is what gets saved.
   follow: [
@@ -54,5 +56,5 @@ module.exports = {
     ]
   },
   about: 'SSEI (Sanjay Saraf Educational Institute) teaches finance and accounting: CA, CFA, FRM, ACCA and practical finance.',
-  phone: { label: '+91 92309 72087', href: 'tel:+919230972087' }
+  phone: { label: '75950 53300', href: 'tel:+917595053300' }
 };
